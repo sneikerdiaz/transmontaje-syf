@@ -1,0 +1,194 @@
+<?php
+
+use App\Http\Controllers\ContentManagementController;
+use App\Http\Controllers\AccountManagementController;
+use App\Http\Controllers\PublicController;
+use App\Http\Controllers\TransmontajeController;
+use App\Http\Controllers\MediaController;
+use App\Http\Controllers\VehiculosController;
+use App\Http\Controllers\TrabajosController;
+use App\Models\PageImage;
+use App\Http\Controllers\PostController;
+use App\Models\Post;
+use App\Models\PressNote;
+use App\Models\Project;
+use App\Models\SiteContent;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+
+Route::get('/', function () {
+    $recentPosts = Post::query()
+        ->with([
+            'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
+        ])
+        ->latest()
+        ->take(3)
+        ->get();
+
+    $projects = Project::query()
+        ->withCount('pressNotes')
+        ->orderBy('sort_order')
+        ->take(3)
+        ->get();
+
+    $pressNotes = PressNote::query()
+        ->with('project')
+        ->latest('published_at')
+        ->take(3)
+        ->get();
+
+    $siteContent = SiteContent::defaults();
+    $pageImages = PageImage::defaultUrls();
+
+    if (Schema::hasTable('site_contents')) {
+        $content = SiteContent::query()->first();
+
+        if ($content) {
+            $siteContent = array_merge($siteContent, $content->only(array_keys($siteContent)));
+        }
+    }
+
+    if (Schema::hasTable('page_images')) {
+        $storedImages = PageImage::query()
+            ->whereIn('key', PageImage::keys())
+            ->pluck('path', 'key');
+
+        foreach (PageImage::keys() as $key) {
+            $path = trim((string) ($storedImages[$key] ?? ''));
+
+            if ($path !== '') {
+                $pageImages[$key] = asset('storage/'.$path);
+            }
+        }
+    }
+
+    return view('welcome', compact('recentPosts', 'siteContent', 'pageImages', 'projects', 'pressNotes'));
+})->name('home');
+
+Route::view('dashboard', 'dashboard')
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+Route::view('profile', 'profile')
+    ->middleware(['auth'])
+    ->name('profile');
+
+Route::get('publicaciones/buscar', [PostController::class, 'publicSearch'])
+    ->name('public.posts.search');
+
+Route::get('publicaciones/{post}', [PostController::class, 'publicShow'])
+    ->name('public.posts.show');
+
+// Public pages
+Route::get('galeria', [PublicController::class, 'galeria'])
+    ->name('galeria');
+
+Route::get('venta-vehiculos', [PublicController::class, 'ventaVehiculos'])
+    ->name('venta-vehiculos');
+
+Route::get('vehiculos/{vehicle}', [PublicController::class, 'showVehicle'])
+    ->name('vehiculos.show');
+
+Route::get('servicios', [PublicController::class, 'servicios'])
+    ->name('servicios');
+
+Route::get('reparaciones', [PublicController::class, 'reparaciones'])
+    ->name('reparaciones');
+
+Route::get('chapa-y-pintura', [PublicController::class, 'chapaYPintura'])
+    ->name('chapa-pintura');
+
+Route::get('trabajos/{work}', [PublicController::class, 'showWork'])
+    ->name('trabajos.show');
+
+// ---- Páginas públicas de TRANSMONTAJE SYF, S.L. (look & feel del sitio) ----
+Route::get('empresa', [TransmontajeController::class, 'empresa'])->name('tsyf.empresa');
+Route::get('obra-publica', [TransmontajeController::class, 'obraPublica'])->name('tsyf.obra-publica');
+Route::get('areas-de-actuacion', [TransmontajeController::class, 'areas'])->name('tsyf.areas');
+Route::get('proyectos', [TransmontajeController::class, 'proyectos'])->name('tsyf.proyectos');
+Route::get('proyectos/{project:slug}', [TransmontajeController::class, 'proyectoShow'])->name('tsyf.proyecto');
+Route::get('notas-de-prensa', [TransmontajeController::class, 'notasPrensa'])->name('tsyf.notas-prensa');
+Route::get('capacidad-tecnica', [TransmontajeController::class, 'capacidadTecnica'])->name('tsyf.capacidad');
+Route::get('calidad-y-medio-ambiente', [TransmontajeController::class, 'calidad'])->name('tsyf.calidad');
+Route::get('obra-privada', [TransmontajeController::class, 'obraPrivada'])->name('tsyf.obra-privada');
+Route::get('grupo-syf', [TransmontajeController::class, 'grupoSyf'])->name('tsyf.grupo');
+Route::get('trabaja-con-nosotros', [TransmontajeController::class, 'trabajaConNosotros'])->name('tsyf.trabajo');
+Route::get('contacto', [TransmontajeController::class, 'contacto'])->name('tsyf.contacto');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('posts', PostController::class)
+        ->only(['index', 'create', 'show', 'edit', 'update', 'destroy']);
+
+    Route::post('posts/images/upload', [PostController::class, 'uploadImage'])
+        ->name('posts.images.upload');
+});
+
+Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(function () {
+    Route::get('content-management', [ContentManagementController::class, 'edit'])
+        ->name('content-management.edit');
+
+    Route::put('content-management', [ContentManagementController::class, 'update'])
+        ->name('content-management.update');
+
+    // Media management (galería y servicios; los vehículos se gestionan por separado)
+    Route::get('media/{type}', [MediaController::class, 'index'])
+        ->name('media.index')
+        ->where('type', 'galeria|servicios');
+
+    Route::post('media/{type}/upload', [MediaController::class, 'upload'])
+        ->name('media.upload')
+        ->where('type', 'galeria|servicios');
+
+    Route::post('media/{type}', [MediaController::class, 'store'])
+        ->name('media.store')
+        ->where('type', 'galeria|servicios');
+
+    Route::post('media/{type}/reorder', [MediaController::class, 'reorder'])
+        ->name('media.reorder')
+        ->where('type', 'galeria|servicios');
+
+    Route::delete('media/{type}/{id}', [MediaController::class, 'destroy'])
+        ->name('media.destroy')
+        ->where('type', 'galeria|servicios');
+
+    Route::delete('media/{type}', [MediaController::class, 'destroyAll'])
+        ->name('media.destroyAll')
+        ->where('type', 'galeria|servicios');
+
+    // Gestión de vehículos
+    Route::prefix('admin/vehiculos')->name('admin.vehicles.')->group(function () {
+        Route::get('/', [VehiculosController::class, 'index'])->name('index');
+        Route::get('crear', [VehiculosController::class, 'create'])->name('create');
+        Route::get('{vehicle}/editar', [VehiculosController::class, 'edit'])->name('edit');
+    });
+
+    // Gestión de trabajos
+    Route::prefix('admin/trabajos')->name('admin.jobs.')->group(function () {
+        Route::get('/', [TrabajosController::class, 'index'])->name('index');
+        Route::get('crear', [TrabajosController::class, 'create'])->name('create');
+        Route::get('{work}/editar', [TrabajosController::class, 'edit'])->name('edit');
+    });
+
+    Route::get('admin/cuentas', [AccountManagementController::class, 'index'])
+        ->name('admin.accounts.index');
+
+    Route::post('admin/cuentas', [AccountManagementController::class, 'store'])
+        ->name('admin.accounts.store');
+
+    Route::get('admin/cuentas/{user}/editar', [AccountManagementController::class, 'edit'])
+        ->name('admin.accounts.edit');
+
+    Route::put('admin/cuentas/{user}', [AccountManagementController::class, 'update'])
+        ->name('admin.accounts.update');
+
+    Route::patch('admin/cuentas/{user}/desactivar', [AccountManagementController::class, 'deactivateUser'])
+        ->name('admin.accounts.deactivate');
+
+    Route::patch('admin/cuentas/{user}/reactivar', [AccountManagementController::class, 'reactivateUser'])
+        ->name('admin.accounts.reactivate');
+
+    Route::delete('admin/cuentas/{user}/hard-delete', [AccountManagementController::class, 'hardDeleteUser'])
+        ->name('admin.accounts.hard-delete');
+});
+
+require __DIR__.'/auth.php';
