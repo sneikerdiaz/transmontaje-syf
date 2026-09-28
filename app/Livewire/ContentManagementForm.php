@@ -130,7 +130,7 @@ class ContentManagementForm extends Component
         $content = SiteContent::query()->first();
         $this->logoPreviewUrl = ($content && $content->logo_path)
             ? asset('storage/'.$content->logo_path)
-            : asset('logo_solo.png');
+            : asset('logos/transmontaje.png');
 
         $storedImages = PageImage::query()
             ->whereIn('key', PageImage::keys())

@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logo_solo.png') }}">
+        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logos/transmontaje.png') }}">
 
         <title>Buscar publicaciones | URBAN DRIVE GARAGE SL</title>
 
@@ -58,7 +58,7 @@
                 <div class="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-8">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
                         <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-zinc-100 transition-colors duration-300 hover:text-lime-300">
-                            <img src="{{ $siteLogoUrl ?? asset('logo_solo.png') }}" alt="Logo Urban Drive Garage" class="h-11 w-11 border border-lime-500/30 bg-zinc-900 p-1.5 object-contain shadow-[0_0_18px_rgba(163,230,53,0.15)]" onerror="this.onerror=null;this.src='{{ asset('logo_solo.png') }}';">
+                            <img src="{{ $siteLogoUrl ?? asset('logos/transmontaje.png') }}" alt="Logo Urban Drive Garage" class="h-11 w-11 border border-lime-500/30 bg-zinc-900 p-1.5 object-contain shadow-[0_0_18px_rgba(163,230,53,0.15)]" onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';">
                             <span class="font-display text-3xl font-black uppercase tracking-tight">Urban Drive Garage</span>
                         </a>
 

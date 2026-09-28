@@ -29,10 +29,10 @@
     <div class="mx-auto flex w-full max-w-7xl items-center gap-3 px-6 py-3 lg:px-8">
         <a href="{{ route('home') }}" class="inline-flex items-center gap-3" aria-label="Ir a inicio de TRANSMONTAJE SYF">
             <img
-                src="{{ $siteLogoUrl ?? asset('logo_solo.png') }}"
+                src="{{ $siteLogoUrl ?? asset('logos/transmontaje.png') }}"
                 alt="Logo TRANSMONTAJE SYF"
                 class="h-12 w-12 rounded-lg border border-brand-sky/50 bg-white p-1.5 object-contain shadow-[0_0_18px_rgba(201,134,45,0.15)]"
-                onerror="this.onerror=null;this.src='{{ asset('logo_solo.png') }}';"
+                onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';"
             >
             <div>
                 <p class="font-display text-2xl font-semibold uppercase leading-none tracking-tight text-white">Transmontaje SYF</p>

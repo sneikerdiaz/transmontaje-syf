@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logo_solo.png') }}">
+        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logos/transmontaje.png') }}">
 
         <title>Transmontaje SYF</title>
 
@@ -26,10 +26,10 @@
             <div class="relative w-full max-w-md">
                 <a href="/" wire:navigate class="mx-auto mb-6 flex w-fit items-center gap-3" aria-label="Ir al inicio de Transmontaje SYF">
                     <img
-                        src="{{ $siteLogoUrl ?? asset('logo_solo.png') }}"
+                        src="{{ $siteLogoUrl ?? asset('logos/transmontaje.png') }}"
                         alt="Logo Transmontaje SYF"
                         class="h-16 w-16 object-contain rounded-xl border border-brand-stone-deep/40 bg-white p-2 shadow-float"
-                        onerror="this.onerror=null;this.src='{{ asset('logo_solo.png') }}';"
+                        onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';"
                     >
                     <div>
                         <p class="font-display text-4xl font-semibold leading-none text-brand-ink">Transmontaje SYF</p>

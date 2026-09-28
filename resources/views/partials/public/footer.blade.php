@@ -30,10 +30,10 @@
         <section class="space-y-6">
             <div class="flex items-center gap-3">
                 <img
-                    src="{{ $siteLogoUrl ?? asset('logo_solo.png') }}"
+                    src="{{ $siteLogoUrl ?? asset('logos/transmontaje.png') }}"
                     alt="Logo TRANSMONTAJE SYF"
                     class="h-12 w-12 rounded-lg border border-brand-sky/50 bg-white p-1.5 object-contain"
-                    onerror="this.onerror=null;this.src='{{ asset('logo_solo.png') }}';"
+                    onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';"
                 >
                 <div>
                     <p class="font-display text-3xl font-semibold uppercase leading-none tracking-tight text-white">Transmontaje SYF</p>

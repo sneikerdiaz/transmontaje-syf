@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logo_solo.png') }}">
+        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logos/transmontaje.png') }}">
 
         <title>TRANSMONTAJE SYF, S.L. | Construimos para lo público</title>
         <meta name="description" content="Constructora especializada en obra pública para Administraciones, organismos y direcciones facultativas. Colegios, depuradoras, carreteras, hospitales y equipamientos públicos.">

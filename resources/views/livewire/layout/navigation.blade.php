@@ -23,10 +23,10 @@ new class extends Component
                 <div class="flex shrink-0 items-center">
                     <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex items-center gap-2">
                         <img
-                            src="{{ $siteLogoUrl ?? asset('logo_solo.png') }}"
+                            src="{{ $siteLogoUrl ?? asset('logos/transmontaje.png') }}"
                             alt="Logo SYF"
                             class="block h-10 w-10 rounded-lg border border-brand-stone-deep/40 bg-white p-1.5 object-contain"
-                            onerror="this.onerror=null;this.src='{{ asset('logo_solo.png') }}';"
+                            onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';"
                         >
                         <span class="hidden font-display text-3xl font-semibold leading-none text-brand-ink sm:inline">SYF</span>
                     </a>

@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Post::class, PostPolicy::class);
 
         View::composer('*', function (): void {
-            $defaultLogoUrl = asset('logo_solo.png');
+            $defaultLogoUrl = asset('logos/transmontaje.png');
             $logoUrl = $defaultLogoUrl;
 
             if (Schema::hasTable('site_contents') && Schema::hasColumn('site_contents', 'logo_path')) {
