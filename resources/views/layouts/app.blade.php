@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logo_solo.png') }}">
 
-        <title>{{ config('app.name', 'SUMINISTROS TECNICOS SYF') }}</title>
+        <title>Transmontaje SYF | Panel</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

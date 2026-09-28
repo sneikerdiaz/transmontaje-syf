@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logo_solo.png') }}">
 
-        <title>{{ config('app.name', 'Urban Drive Garage SL') }}</title>
+        <title>Transmontaje SYF</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,16 +24,16 @@
             </div>
 
             <div class="relative w-full max-w-md">
-                <a href="/" wire:navigate class="mx-auto mb-6 flex w-fit items-center gap-3" aria-label="Ir al inicio de Urban Drive Garage SL">
+                <a href="/" wire:navigate class="mx-auto mb-6 flex w-fit items-center gap-3" aria-label="Ir al inicio de Transmontaje SYF">
                     <img
                         src="{{ $siteLogoUrl ?? asset('logo_solo.png') }}"
-                        alt="Logo Urban Drive Garage SL"
+                        alt="Logo Transmontaje SYF"
                         class="h-16 w-16 object-contain rounded-xl border border-brand-stone-deep/40 bg-white p-2 shadow-float"
                         onerror="this.onerror=null;this.src='{{ asset('logo_solo.png') }}';"
                     >
                     <div>
-                        <p class="font-display text-4xl font-semibold leading-none text-brand-ink">Urban Drive Garage SL</p>
-                        <p class="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-brand-ink-soft">Mantenimiento y reparacion de vehiculos</p>
+                        <p class="font-display text-4xl font-semibold leading-none text-brand-ink">Transmontaje SYF</p>
+                        <p class="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-brand-ink-soft">Construimos para lo público</p>
                     </div>
                 </a>
 
@@ -41,7 +41,7 @@
                     <div class="mb-6 border-b border-brand-stone/70 pb-4">
                         <h1 class="font-display text-3xl font-semibold text-brand-ink">Acceso tecnico seguro</h1>
                         <p class="mt-2 text-sm text-brand-ink-soft">
-                            Gestiona contenido y comunicaciones corporativas de Urban Drive Garage SL.
+                            Gestiona contenido y comunicaciones corporativas de Transmontaje SYF.
                         </p>
                     </div>
 

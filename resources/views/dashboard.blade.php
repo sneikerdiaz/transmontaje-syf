@@ -10,9 +10,9 @@
             <section class="overflow-hidden rounded-3xl border border-brand-stone/80 bg-gradient-to-br from-white via-brand-mist to-brand-cloud shadow-panel">
                 <div class="p-8 sm:p-10">
                     <p class="text-xs font-semibold uppercase tracking-[0.22em] text-brand-emerald">Centro operativo</p>
-                    <h3 class="mt-3 font-display text-4xl font-semibold text-brand-ink">Panel de gestion Urban Drive</h3>
+                    <h3 class="mt-3 font-display text-4xl font-semibold text-brand-ink">Panel de gestión Transmontaje SYF</h3>
                     <p class="mt-3 max-w-2xl text-sm leading-relaxed text-brand-ink-soft">
-                        Administra publicaciones, actualiza contenido institucional y coordina la comunicacion de Urban Drive Garage SL.
+                        Administra publicaciones, actualiza contenido institucional y coordina la comunicacion de Transmontaje SYF.
                     </p>
                     <div class="mt-6 inline-flex rounded-full border border-brand-stone-deep/60 bg-white px-5 py-2 text-sm font-semibold text-brand-ink">
                         {{ __("Ya iniciaste sesion!") }}

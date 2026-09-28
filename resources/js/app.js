@@ -204,9 +204,8 @@ function initPublicUi() {
 
 	if (header) {
 		const syncHeaderState = () => {
-			header.classList.toggle('bg-stone-50', window.scrollY <= 8);
+			// El header es azul marino (bg-brand-navy/95) siempre: nunca se vuelve blanco.
 			header.classList.toggle('shadow-sm', window.scrollY > 8);
-			header.classList.toggle('border-stone-300/80', window.scrollY > 8);
 		};
 
 		syncHeaderState();
