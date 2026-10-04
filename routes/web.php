@@ -16,6 +16,11 @@ use App\Models\SiteContent;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
+// Proxy de archivos de medios: sirve desde el disco activo (S3 a prioridad, local como respaldo).
+Route::get('/storage/{path}', [MediaController::class, 'serve'])
+    ->where('path', '.*')
+    ->name('storage.serve');
+
 Route::get('/', function () {
     $recentPosts = Post::query()
         ->with([

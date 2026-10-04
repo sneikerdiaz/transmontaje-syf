@@ -11,11 +11,12 @@
     "require": {
         "php": "^8.4",
         "ext-bcmath": "*",
-        "laravel/framework": "^13.8",
-        "livewire/livewire": "^3.8",
         "ezyang/htmlpurifier": "^4.19",
         "laravel-lang/lang": "^15.34",
+        "laravel/framework": "^13.8",
         "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.35",
+        "livewire/livewire": "^3.8",
         "livewire/volt": "^1.7.0",
         "spatie/laravel-permission": "^8.3"
     },

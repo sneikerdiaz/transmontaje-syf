@@ -52,10 +52,10 @@ class MediaController extends Controller
             'image' => ['required', 'image', 'max:10240'],
         ]);
 
-        $path = $validated['image']->store($config['disk_folder'], 'public');
+        $path = $validated['image']->store($config['disk_folder'], $this->mediaDisk());
 
         return response()->json([
-            'url' => Storage::disk('public')->url($path),
+            'url' => route('storage.serve', $path),
             'path' => $path,
             'original_name' => $validated['image']->getClientOriginalName(),
         ]);
@@ -120,7 +120,7 @@ class MediaController extends Controller
         $image->delete();
 
         if (! $model::where('path', $path)->exists()) {
-            Storage::disk('public')->delete($path);
+            Storage::disk($this->mediaDisk())->delete($path);
         }
 
         return response()->json(['success' => true]);
@@ -137,7 +137,7 @@ class MediaController extends Controller
 
         foreach ($paths as $path) {
             if (! $model::where('path', $path)->exists()) {
-                Storage::disk('public')->delete($path);
+                Storage::disk($this->mediaDisk())->delete($path);
             }
         }
 
@@ -149,5 +149,35 @@ class MediaController extends Controller
         if (! isset($this->types[$type])) {
             abort(404);
         }
+    }
+
+    /**
+     * Sirve un archivo de medios desde el disco activo (s3 o public) según MEDIA_DRIVER,
+     * con S3 a prioridad y local como respaldo para no romper archivos locales.
+     */
+    public function serve(string $path)
+    {
+        $active = $this->mediaDisk();
+        $fallback = $active === 's3' ? 'public' : 's3';
+
+        foreach ([$active, $fallback] as $diskName) {
+            $disk = Storage::disk($diskName);
+            if ($disk->exists($path)) {
+                $response = $disk->response($path);
+                $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
+
+                return $response;
+            }
+        }
+
+        abort(404);
+    }
+
+    /**
+     * Disco de medios activo: 's3' si MEDIA_DRIVER=s3, si no 'public' (local).
+     */
+    private function mediaDisk(): string
+    {
+        return env('MEDIA_DRIVER', 'public') === 's3' ? 's3' : 'public';
     }
 }
