@@ -1,6 +1,6 @@
-# Urban Drive Garage
+# Transmontaje SYF
 
-Plataforma web de **Urban Drive Garage** (taller mecánico / chapa y pintura / venta de vehículos). Construida con **Laravel**, **Livewire** y **TipTap**, con autenticación, gestión de roles/permisos, publicaciones, vehículos, trabajos y contenido del sitio.
+Aplicación web corporativa de **Transmontaje SYF**, construida con **Laravel**, **Livewire** y **TipTap**, con autenticación, gestión de roles/permisos, publicaciones, medios y contenido del sitio.
 
 ---
 

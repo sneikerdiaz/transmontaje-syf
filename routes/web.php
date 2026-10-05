@@ -2,11 +2,8 @@
 
 use App\Http\Controllers\ContentManagementController;
 use App\Http\Controllers\AccountManagementController;
-use App\Http\Controllers\PublicController;
 use App\Http\Controllers\TransmontajeController;
 use App\Http\Controllers\MediaController;
-use App\Http\Controllers\VehiculosController;
-use App\Http\Controllers\TrabajosController;
 use App\Models\PageImage;
 use App\Http\Controllers\PostController;
 use App\Models\Post;
@@ -84,28 +81,6 @@ Route::get('publicaciones/buscar', [PostController::class, 'publicSearch'])
 Route::get('publicaciones/{post}', [PostController::class, 'publicShow'])
     ->name('public.posts.show');
 
-// Public pages
-Route::get('galeria', [PublicController::class, 'galeria'])
-    ->name('galeria');
-
-Route::get('venta-vehiculos', [PublicController::class, 'ventaVehiculos'])
-    ->name('venta-vehiculos');
-
-Route::get('vehiculos/{vehicle}', [PublicController::class, 'showVehicle'])
-    ->name('vehiculos.show');
-
-Route::get('servicios', [PublicController::class, 'servicios'])
-    ->name('servicios');
-
-Route::get('reparaciones', [PublicController::class, 'reparaciones'])
-    ->name('reparaciones');
-
-Route::get('chapa-y-pintura', [PublicController::class, 'chapaYPintura'])
-    ->name('chapa-pintura');
-
-Route::get('trabajos/{work}', [PublicController::class, 'showWork'])
-    ->name('trabajos.show');
-
 // ---- Páginas públicas de TRANSMONTAJE SYF, S.L. (look & feel del sitio) ----
 Route::get('empresa', [TransmontajeController::class, 'empresa'])->name('tsyf.empresa');
 Route::get('obra-publica', [TransmontajeController::class, 'obraPublica'])->name('tsyf.obra-publica');
@@ -135,7 +110,7 @@ Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(funct
     Route::put('content-management', [ContentManagementController::class, 'update'])
         ->name('content-management.update');
 
-    // Media management (galería y servicios; los vehículos se gestionan por separado)
+    // Media management (galería y servicios)
     Route::get('media/{type}', [MediaController::class, 'index'])
         ->name('media.index')
         ->where('type', 'galeria|servicios');
@@ -159,20 +134,6 @@ Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(funct
     Route::delete('media/{type}', [MediaController::class, 'destroyAll'])
         ->name('media.destroyAll')
         ->where('type', 'galeria|servicios');
-
-    // Gestión de vehículos
-    Route::prefix('admin/vehiculos')->name('admin.vehicles.')->group(function () {
-        Route::get('/', [VehiculosController::class, 'index'])->name('index');
-        Route::get('crear', [VehiculosController::class, 'create'])->name('create');
-        Route::get('{vehicle}/editar', [VehiculosController::class, 'edit'])->name('edit');
-    });
-
-    // Gestión de trabajos
-    Route::prefix('admin/trabajos')->name('admin.jobs.')->group(function () {
-        Route::get('/', [TrabajosController::class, 'index'])->name('index');
-        Route::get('crear', [TrabajosController::class, 'create'])->name('create');
-        Route::get('{work}/editar', [TrabajosController::class, 'edit'])->name('edit');
-    });
 
     Route::get('admin/cuentas', [AccountManagementController::class, 'index'])
         ->name('admin.accounts.index');

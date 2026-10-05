@@ -57,12 +57,6 @@ new class extends Component
                         <x-nav-link :href="route('content-management.edit')" :active="request()->routeIs('content-management.*')" wire:navigate>
                             Gestion de Contenido
                         </x-nav-link>
-                        <x-nav-link :href="route('admin.vehicles.index')" :active="request()->routeIs('admin.vehicles.*')" wire:navigate>
-                            Gestionar Vehículos
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.jobs.index')" :active="request()->routeIs('admin.jobs.*')" wire:navigate>
-                            Subir Trabajos
-                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -89,12 +83,6 @@ new class extends Component
                         @if (auth()->user()->hasRole('Administrador') || auth()->user()->hasRole('admin'))
                             <x-dropdown-link :href="route('admin.accounts.index')" wire:navigate>
                                 Cuentas
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.vehicles.index')" wire:navigate>
-                                Gestionar Vehículos
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.jobs.index')" wire:navigate>
-                                Subir Trabajos
                             </x-dropdown-link>
                         @endif
 
@@ -140,12 +128,6 @@ new class extends Component
                 <x-responsive-nav-link :href="route('content-management.edit')" :active="request()->routeIs('content-management.*')" wire:navigate>
                     Gestion de Contenido
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.vehicles.index')" :active="request()->routeIs('admin.vehicles.*')" wire:navigate>
-                    Gestionar Vehículos
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.jobs.index')" :active="request()->routeIs('admin.jobs.*')" wire:navigate>
-                    Subir Trabajos
-                </x-responsive-nav-link>
             @endif
         </div>
 
@@ -163,12 +145,6 @@ new class extends Component
                 @if (auth()->user()->hasRole('Administrador') || auth()->user()->hasRole('admin'))
                     <x-responsive-nav-link :href="route('admin.accounts.index')" wire:navigate>
                         Cuentas
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.vehicles.index')" wire:navigate>
-                        Gestionar Vehículos
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.jobs.index')" wire:navigate>
-                        Subir Trabajos
                     </x-responsive-nav-link>
                 @endif
 
