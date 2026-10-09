@@ -39,10 +39,10 @@
             ];
 
             $areas = [
-                ['t' => 'Educación', 'd' => 'Colegios, institutos y universidades', 'i' => 'school'],
-                ['t' => 'Depuradoras', 'd' => 'EDAR, saneamiento y abastecimiento', 'i' => 'water'],
-                ['t' => 'Carreteras', 'd' => 'Variantes, travesías y obra civil', 'i' => 'road'],
-                ['t' => 'Sanitario', 'd' => 'Hospitales y centros de salud', 'i' => 'health'],
+                ['t' => 'Rehabilitación y reforma', 'd' => 'Edificios públicos y adecuaciones integrales', 'i' => 'building'],
+                ['t' => 'Obra civil', 'd' => 'Carreteras, variantes y reposición de servicios', 'i' => 'road'],
+                ['t' => 'Urbanización y espacios públicos', 'd' => 'Paseos, parques y movilidad sostenible', 'i' => 'urban'],
+                ['t' => 'Accesibilidad', 'd' => 'Supresión de barreras e itinerarios adaptados', 'i' => 'access'],
             ];
         @endphp
 
@@ -82,6 +82,9 @@
                             </a>
                             <a href="{{ route('tsyf.obra-publica') }}" class="inline-flex items-center rounded-md border border-brand-sky/50 bg-white/5 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-white transition-all duration-300 hover:bg-white/10">
                                 ¿Qué hacemos?
+                            </a>
+                            <a href="{{ route('tsyf.contacto') }}" class="inline-flex items-center rounded-md border border-white/25 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-brand-sky transition-all duration-300 hover:border-brand-accent hover:text-white">
+                                Contactar
                             </a>
                         </div>
                     </div>
@@ -155,14 +158,16 @@
                             <article class="group rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent/50 hover:bg-white/10">
                                 <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand-blue/20 text-brand-sky">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" class="h-5 w-5">
-                                        @if ($area['i'] === 'school')
-                                            <path d="M3 21H21M5 21V10L12 5L19 10V21M9 21V15H15V21" stroke-linecap="round" stroke-linejoin="round"/>
-                                        @elseif ($area['i'] === 'water')
-                                            <path d="M3 20H21M5 20V13H9V20M12 20V7H16V20M4 13L10.5 3L16 10.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        @if ($area['i'] === 'building')
+                                            <path d="M3 21H21M6 21V5L12 3V21M18 21V9H12M6 21H12" stroke-linecap="round" stroke-linejoin="round"/>
                                         @elseif ($area['i'] === 'road')
                                             <path d="M3 21H21M5 21V10L12 5L19 10V21M8 21V15H16V21" stroke-linecap="round" stroke-linejoin="round"/>
+                                        @elseif ($area['i'] === 'urban')
+                                            <path d="M3 21H21M5 21V10L12 5L19 10V21M9 21V15H15V21" stroke-linecap="round" stroke-linejoin="round"/>
+                                        @elseif ($area['i'] === 'access')
+                                            <path d="M3 21H21M4 14H9V21M5 17H20M8 3L6 5M14 8H16V16M16 8L14 10M16 8L18 10" stroke-linecap="round" stroke-linejoin="round"/>
                                         @else
-                                            <path d="M3 21H21M9 21V17H15V21M7 21V14L12 10L17 14V21M5 17H3M3 15V19M21 17H19M21 15V19" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M3 21H21M5 21V10L12 5L19 10V21M9 21V15H15V21" stroke-linecap="round" stroke-linejoin="round"/>
                                         @endif
                                     </svg>
                                 </div>
@@ -271,50 +276,7 @@
                 </div>
             </section>
 
-            {{-- ACTUALIDAD (blog base) --}}
-            <section id="actualidad" class="relative border-t border-brand-stone/70 py-20">
-                <div class="absolute inset-0 bg-brand-mist"></div>
-                <div class="relative mx-auto w-full max-w-7xl px-6 lg:px-8">
-                    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-brand-stone/80 pb-6">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue">Actualidad</p>
-                            <h2 class="mt-2 font-display text-4xl font-bold uppercase tracking-tight text-brand-navy md:text-5xl">Publicaciones e informes</h2>
-                        </div>
-                        <a href="{{ route('public.posts.search') }}" class="inline-flex items-center rounded-md border border-brand-blue/40 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">Ir al buscador</a>
-                    </div>
-
-                    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-                        @forelse ($recentPosts as $post)
-                            @php
-                                $previewImage = $post->images->first();
-                                $previewUrl = $previewImage ? asset('storage/' . $previewImage->path) : null;
-
-                                if ($previewUrl === null && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', (string) $post->contenido, $matches) === 1) {
-                                    $previewUrl = $matches[1];
-                                }
-
-                                $previewUrl ??= 'https://dummyimage.com/1200x800/0B2540/f3f5f7.png&text=Sin+imagen';
-                            @endphp
-                            <article class="group overflow-hidden rounded-2xl border border-brand-stone bg-white shadow-panel transition-all duration-300 hover:-translate-y-1 hover:shadow-float">
-                                <a href="{{ route('public.posts.show', $post) }}" class="block overflow-hidden border-b border-brand-stone" aria-label="Leer {{ $post->title }}">
-                                    <img src="{{ $previewUrl }}" alt="Portada de {{ $post->title }}" class="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
-                                </a>
-                                <div class="space-y-4 p-6">
-                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-blue">{{ $post->created_at->format('d/m/Y') }}</p>
-                                    <h3 class="font-display text-xl font-bold uppercase tracking-tight text-brand-navy">
-                                        <a href="{{ route('public.posts.show', $post) }}" class="transition-colors duration-300 hover:text-brand-blue">{{ $post->title }}</a>
-                                    </h3>
-                                    <p class="text-sm leading-relaxed text-brand-ink-soft">{{ \Illuminate\Support\Str::limit(strip_tags((string) $post->contenido), 130) }}</p>
-                                    <a href="{{ route('public.posts.show', $post) }}" class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">Leer artículo <span aria-hidden="true">&#8594;</span></a>
-                                </div>
-                            </article>
-                        @empty
-                            <div class="col-span-full rounded-2xl border border-brand-stone bg-white p-8 text-brand-ink-soft shadow-panel">No hay publicaciones recientes disponibles.</div>
-                        @endforelse
-                    </div>
-                </div>
-            </section>
-        </main>
+            </main>
 
         @include('partials.public.footer', [
             'contactEmail' => $contactEmail,

@@ -41,18 +41,6 @@ new class extends Component
                         Inicio
                     </x-nav-link>
 
-                    @can('viewAny', \App\Models\Post::class)
-                        <x-nav-link :href="route('posts.index')" :active="request()->routeIs('posts.*')" wire:navigate>
-                            Publicaciones
-                        </x-nav-link>
-                    @endcan
-
-                    @can('create', \App\Models\Post::class)
-                        <x-nav-link :href="route('posts.create')" :active="request()->routeIs('posts.create')" wire:navigate>
-                            Crear publicacion
-                        </x-nav-link>
-                    @endcan
-
                     @if (auth()->user()->hasRole('Administrador') || auth()->user()->hasRole('admin'))
                         <x-nav-link :href="route('content-management.edit')" :active="request()->routeIs('content-management.*')" wire:navigate>
                             Gestion de Contenido
@@ -111,18 +99,6 @@ new class extends Component
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
-
-            @can('viewAny', \App\Models\Post::class)
-                <x-responsive-nav-link :href="route('posts.index')" :active="request()->routeIs('posts.*')" wire:navigate>
-                    Publicaciones
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('create', \App\Models\Post::class)
-                <x-responsive-nav-link :href="route('posts.create')" :active="request()->routeIs('posts.create')" wire:navigate>
-                    Crear publicacion
-                </x-responsive-nav-link>
-            @endcan
 
             @if (auth()->user()->hasRole('Administrador') || auth()->user()->hasRole('admin'))
                 <x-responsive-nav-link :href="route('content-management.edit')" :active="request()->routeIs('content-management.*')" wire:navigate>

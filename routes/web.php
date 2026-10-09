@@ -5,8 +5,6 @@ use App\Http\Controllers\AccountManagementController;
 use App\Http\Controllers\TransmontajeController;
 use App\Http\Controllers\MediaController;
 use App\Models\PageImage;
-use App\Http\Controllers\PostController;
-use App\Models\Post;
 use App\Models\PressNote;
 use App\Models\Project;
 use App\Models\SiteContent;
@@ -19,14 +17,6 @@ Route::get('/storage/{path}', [MediaController::class, 'serve'])
     ->name('storage.serve');
 
 Route::get('/', function () {
-    $recentPosts = Post::query()
-        ->with([
-            'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
-        ])
-        ->latest()
-        ->take(3)
-        ->get();
-
     $projects = Project::query()
         ->withCount('pressNotes')
         ->orderBy('sort_order')
@@ -64,7 +54,7 @@ Route::get('/', function () {
         }
     }
 
-    return view('welcome', compact('recentPosts', 'siteContent', 'pageImages', 'projects', 'pressNotes'));
+    return view('welcome', compact('siteContent', 'pageImages', 'projects', 'pressNotes'));
 })->name('home');
 
 Route::view('dashboard', 'dashboard')
@@ -74,12 +64,6 @@ Route::view('dashboard', 'dashboard')
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
-
-Route::get('publicaciones/buscar', [PostController::class, 'publicSearch'])
-    ->name('public.posts.search');
-
-Route::get('publicaciones/{post}', [PostController::class, 'publicShow'])
-    ->name('public.posts.show');
 
 // ---- Páginas públicas de TRANSMONTAJE SYF, S.L. (look & feel del sitio) ----
 Route::get('empresa', [TransmontajeController::class, 'empresa'])->name('tsyf.empresa');
@@ -94,14 +78,7 @@ Route::get('obra-privada', [TransmontajeController::class, 'obraPrivada'])->name
 Route::get('grupo-syf', [TransmontajeController::class, 'grupoSyf'])->name('tsyf.grupo');
 Route::get('trabaja-con-nosotros', [TransmontajeController::class, 'trabajaConNosotros'])->name('tsyf.trabajo');
 Route::get('contacto', [TransmontajeController::class, 'contacto'])->name('tsyf.contacto');
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::resource('posts', PostController::class)
-        ->only(['index', 'create', 'show', 'edit', 'update', 'destroy']);
-
-    Route::post('posts/images/upload', [PostController::class, 'uploadImage'])
-        ->name('posts.images.upload');
-});
+Route::post('contacto', [TransmontajeController::class, 'contactoStore'])->name('tsyf.contacto.store');
 
 Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(function () {
     Route::get('content-management', [ContentManagementController::class, 'edit'])

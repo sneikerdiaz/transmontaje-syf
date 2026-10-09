@@ -2,10 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Post;
 use App\Models\SiteContent;
-use App\Policies\PostPolicy;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
@@ -27,8 +24,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::policy(Post::class, PostPolicy::class);
-
         View::composer('*', function (): void {
             $defaultLogoUrl = asset('logos/transmontaje.png');
             $logoUrl = $defaultLogoUrl;

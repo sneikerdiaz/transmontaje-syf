@@ -118,12 +118,99 @@
                     </div>
 
                     <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
+                        <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Proveedores y colaboradores</h2>
+                        <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">
+                            Para participar como proveedor, subcontratista o empresa colaboradora, envíenos su
+                            documentación y las especialidades en las que desea trabajar.
+                        </p>
+                        <div class="mt-6 space-y-3">
+                            @if ($contactEmail !== '')
+                                <a href="mailto:{{ $contactEmail }}?subject=Alta+de+proveedor+%7C+TRANSMONTAJE+SYF" class="flex w-full items-center justify-center rounded-md border border-brand-blue/40 px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">
+                                    Contactar como proveedor
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
+                        <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Solicitudes empresariales</h2>
+                        <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">
+                            Para propuestas comerciales, alianzas, inversión o cualquier otra solicitud empresarial,
+                            escriba a nuestro departamento corporativo.
+                        </p>
+                        <div class="mt-6 space-y-3">
+                            @if ($contactEmail !== '')
+                                <a href="mailto:{{ $contactEmail }}?subject=Solicitud+empresarial+%7C+TRANSMONTAJE+SYF" class="flex w-full items-center justify-center rounded-md border border-brand-blue/40 px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">
+                                    Solicitud empresarial
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Cómo llegar</h2>
                         <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">
                             Nuestras oficinas se encuentran en el polígono industrial Les Fonts, a 5 minutos de la
                             autopista C-58 y de la estación de FGC de Terrassa.
                         </p>
                     </div>
+                </div>
+            </section>
+
+            {{-- FORMULARIO DE CONTACTO --}}
+            <section class="mx-auto w-full max-w-7xl px-6 pb-16 lg:px-8">
+                <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
+                    @if (session('status'))
+                        <div class="mb-6 rounded-xl border border-brand-green/40 bg-brand-green/10 px-4 py-3 text-sm font-semibold text-brand-green">{{ session('status') }}</div>
+                    @endif
+
+                    <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Formulario de contacto</h2>
+                    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-brand-ink-soft">
+                        Indique la vía de contacto y su consulta; derivaremos su mensaje al departamento
+                        correspondiente (licitaciones, proveedores, RRHH, prensa o dirección).
+                    </p>
+
+                    <form method="POST" action="{{ route('tsyf.contacto.store') }}" class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        @csrf
+                        <div>
+                            <label for="name" class="text-xs font-bold uppercase tracking-wider text-brand-ink-soft">Nombre y apellidos *</label>
+                            <input id="name" type="text" name="name" value="{{ old('name') }}" required class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">
+                            @error('name')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="email" class="text-xs font-bold uppercase tracking-wider text-brand-ink-soft">Email *</label>
+                            <input id="email" type="email" name="email" value="{{ old('email') }}" required class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">
+                            @error('email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="phone" class="text-xs font-bold uppercase tracking-wider text-brand-ink-soft">Teléfono</label>
+                            <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" placeholder="p.ej. 600 000 000" class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">
+                            @error('phone')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="entity" class="text-xs font-bold uppercase tracking-wider text-brand-ink-soft">Organismo / empresa</label>
+                            <input id="entity" type="text" name="entity" value="{{ old('entity') }}" class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">
+                            @error('entity')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="area" class="text-xs font-bold uppercase tracking-wider text-brand-ink-soft">Vía de contacto *</label>
+                            <select id="area" name="area" required class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">
+                                <option value="">Seleccione una vía</option>
+                                @foreach (['Administración / licitación', 'Dirección facultativa / técnico', 'Proveedor o subcontratista', 'Colaborador', 'Solicitud empresarial', 'Prensa', 'Otro'] as $option)
+                                    <option value="{{ $option }}" @selected(old('area') === $option)>{{ $option }}</option>
+                                @endforeach
+                            </select>
+                            @error('area')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="message" class="text-xs font-bold uppercase tracking-wider text-brand-ink-soft">Consulta *</label>
+                            <textarea id="message" name="message" rows="5" required class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">{{ old('message') }}</textarea>
+                            @error('message')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="inline-flex items-center rounded-md bg-brand-accent px-8 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-brand-navy shadow-glow transition-all duration-300 hover:brightness-110">Enviar consulta</button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>

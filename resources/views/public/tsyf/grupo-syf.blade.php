@@ -32,11 +32,23 @@
                     @foreach ($group as $company)
                         <article class="flex flex-col rounded-2xl border border-brand-stone bg-white p-6 shadow-panel transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-float">
                             <p class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-brand-accent">{{ $company['role'] }}</p>
-                            <h2 class="mt-3 font-display text-xl font-bold uppercase tracking-tight text-brand-navy">{{ $company['name'] }}</h2>
+                            @if (!empty($company['url']))
+                                <h2 class="mt-3 font-display text-xl font-bold uppercase tracking-tight text-brand-navy">
+                                    <a href="{{ $company['url'] }}" target="_blank" rel="noopener noreferrer" class="transition-colors duration-300 hover:text-brand-blue">{{ $company['name'] }}</a>
+                                </h2>
+                            @else
+                                <h2 class="mt-3 font-display text-xl font-bold uppercase tracking-tight text-brand-navy">{{ $company['name'] }}</h2>
+                            @endif
                             <p class="mt-3 flex-1 text-sm leading-relaxed text-brand-ink-soft">{{ $company['text'] }}</p>
-                            <span class="mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-smoke">
-                                Grupo SYF <span aria-hidden="true">&#9670;</span>
-                            </span>
+                            @if (!empty($company['url']))
+                                <a href="{{ $company['url'] }}" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">
+                                    Sitio oficial <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            @else
+                                <span class="mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-smoke">
+                                    Grupo SYF <span aria-hidden="true">&#9670;</span>
+                                </span>
+                            @endif
                         </article>
                     @endforeach
                 </div>

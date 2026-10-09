@@ -55,6 +55,17 @@
                         <a href="{{ route('tsyf.empresa') }}" class="inline-flex items-center rounded-md border border-brand-blue/40 px-7 py-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">Sobre la empresa</a>
                     </div>
                 </div>
+            <div class="mt-12 rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
+                    <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">¿Quiere colaborar con nosotros?</h2>
+                    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-ink-soft">
+                        Proveedores, subcontratistas y empresas colaboradoras pueden remitir su documentación y
+                        especialidades a nuestro departamento de compras. Valoramos la experiencia en obra pública
+                        y los certificados de calidad.
+                    </p>
+                    <div class="mt-6 flex flex-wrap items-center gap-4">
+                        <a href="{{ route('tsyf.contacto') }}" class="inline-flex items-center rounded-md bg-brand-blue px-7 py-3 text-sm font-bold uppercase tracking-[0.16em] text-white transition-all duration-300 hover:brightness-110">Alta como proveedor</a>
+                    </div>
+                </div>
             </section>
         </main>
 
