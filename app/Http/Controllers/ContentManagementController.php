@@ -23,8 +23,6 @@ class ContentManagementController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'mission' => ['required', 'string'],
-            'vision' => ['required', 'string'],
             'logo' => ['nullable', 'image', 'max:2048'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:255'],
@@ -40,8 +38,6 @@ class ContentManagementController extends Controller
         );
 
         $payload = [
-            'mission' => trim($validated['mission']),
-            'vision' => trim($validated['vision']),
             'contact_email' => $validated['contact_email'] ?? '',
             'contact_phone' => $validated['contact_phone'] ?? '',
             'facebook_url' => $validated['facebook_url'] ?? '',

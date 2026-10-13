@@ -56,10 +56,10 @@ class TransmontajeController extends Controller
     public function proyectos(): View
     {
         $projects = Project::query()
-            ->with('pressNotes')
+            ->withCount('pressNotes')
             ->orderBy('sort_order')
             ->orderBy('year', 'desc')
-            ->get();
+            ->paginate(9);
 
         return view('public.tsyf.proyectos', compact('projects'));
     }

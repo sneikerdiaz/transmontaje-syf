@@ -119,6 +119,12 @@
                                 <dt class="text-xs font-bold uppercase tracking-[0.16em] text-brand-smoke">Año</dt>
                                 <dd class="mt-1 font-semibold text-brand-ink">{{ $project->year }}</dd>
                             </div>
+                            @if ($project->contract_data)
+                                <div>
+                                    <dt class="text-xs font-bold uppercase tracking-[0.16em] text-brand-smoke">Datos del contrato</dt>
+                                    <dd class="mt-1 font-semibold leading-relaxed text-brand-ink">{{ $project->contract_data }}</dd>
+                                </div>
+                            @endif
                             <div>
                                 <dt class="text-xs font-bold uppercase tracking-[0.16em] text-brand-smoke">Municipio</dt>
                                 <dd class="mt-1 font-semibold text-brand-ink">{{ $project->municipality }} ({{ $project->province }})</dd>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContentManagementController;
 use App\Http\Controllers\AccountManagementController;
+use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\TransmontajeController;
 use App\Http\Controllers\MediaController;
 use App\Models\PageImage;
@@ -86,6 +87,34 @@ Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(funct
 
     Route::put('content-management', [ContentManagementController::class, 'update'])
         ->name('content-management.update');
+
+    // Gestión de proyectos (obra pública) y sus notas de prensa
+    Route::get('admin/proyectos', [AdminProjectController::class, 'index'])
+        ->name('admin.projects.index');
+
+    Route::get('admin/proyectos/crear', [AdminProjectController::class, 'create'])
+        ->name('admin.projects.create');
+
+    Route::post('admin/proyectos', [AdminProjectController::class, 'store'])
+        ->name('admin.projects.store');
+
+    Route::get('admin/proyectos/{project}/editar', [AdminProjectController::class, 'edit'])
+        ->name('admin.projects.edit');
+
+    Route::put('admin/proyectos/{project}', [AdminProjectController::class, 'update'])
+        ->name('admin.projects.update');
+
+    Route::delete('admin/proyectos/{project}', [AdminProjectController::class, 'destroy'])
+        ->name('admin.projects.destroy');
+
+    Route::post('admin/proyectos/{project}/notas', [AdminProjectController::class, 'storeNote'])
+        ->name('admin.projects.notes.store');
+
+    Route::put('admin/proyectos/{project}/notas/{note}', [AdminProjectController::class, 'updateNote'])
+        ->name('admin.projects.notes.update');
+
+    Route::delete('admin/proyectos/{project}/notas/{note}', [AdminProjectController::class, 'destroyNote'])
+        ->name('admin.projects.notes.destroy');
 
     // Media management (galería y servicios)
     Route::get('media/{type}', [MediaController::class, 'index'])

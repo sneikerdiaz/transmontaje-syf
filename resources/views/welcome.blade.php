@@ -16,20 +16,11 @@
     </head>
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @php
-            $missionParagraphs = preg_split('/\R{2,}/', trim((string) ($siteContent['mission'] ?? ''))) ?: [];
-            $missionLead = '';
-            foreach ($missionParagraphs as $paragraph) {
-                if (trim($paragraph) !== '') {
-                    $missionLead = trim($paragraph);
-                    break;
-                }
-            }
-
             $contactEmail = trim((string) ($siteContent['contact_email'] ?? ''));
             $contactPhone = trim((string) ($siteContent['contact_phone'] ?? ''));
             $contactPhoneHref = $contactPhone !== '' ? preg_replace('/[^0-9+]/', '', $contactPhone) : '';
 
-            $heroImageUrl = (string) ($pageImages['hero'] ?? 'https://dummyimage.com/1920x1080/0B2540/f3f5f7.png&text=Obra+publica+en+curso');
+            $heroImageUrl = (string) ($pageImages['hero'] ?? 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80');
 
             $stats = [
                 ['value' => '+25', 'label' => 'Años de experiencia'],
@@ -112,13 +103,16 @@
                             Un único objetivo: la obra pública
                         </h2>
                         <div class="space-y-4 text-sm leading-relaxed text-brand-ink-soft">
-                            @forelse ($missionParagraphs as $paragraph)
-                                @if (trim($paragraph) !== '')
-                                    <p>{{ trim($paragraph) }}</p>
-                                @endif
-                            @empty
-                                <p>Ejecutar obra pública de calidad, en plazo y con plena sujeción a los pliegos de contratación, poniendo el rigor constructivo al servicio de las Administraciones y de los ciudadanos que disfrutan de sus equipamientos.</p>
-                            @endforelse
+                            <p>
+                                Ejecutar obra pública de calidad, en plazo y con plena sujeción a los pliegos de
+                                contratación, poniendo el rigor constructivo al servicio de las Administraciones y de
+                                los ciudadanos que disfrutan de sus equipamientos.
+                            </p>
+                            <p>
+                                TRANSMONTAJE SYF, S.L. coordina íntegramente sus obras, desde la planificación inicial
+                                hasta la ejecución, el control y la entrega, como constructora especializada
+                                exclusivamente en proyectos para Administraciones Públicas.
+                            </p>
                         </div>
                         <a href="{{ route('tsyf.empresa') }}" class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">Conocer la empresa <span aria-hidden="true">&#8594;</span></a>
                     </div>

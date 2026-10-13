@@ -11,23 +11,6 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
-        @php
-            $missionParagraphs = preg_split('/\R{2,}/', trim((string) (\App\Models\SiteContent::defaults()['mission'] ?? ''))) ?: [];
-            $visionParagraphs = preg_split('/\R{2,}/', trim((string) (\App\Models\SiteContent::defaults()['vision'] ?? ''))) ?: [];
-
-            try {
-                if (\Illuminate\Support\Facades\Schema::hasTable('site_contents')) {
-                    $row = \App\Models\SiteContent::query()->first();
-                    if ($row) {
-                        $missionParagraphs = preg_split('/\R{2,}/', trim((string) $row->mission)) ?: [];
-                        $visionParagraphs = preg_split('/\R{2,}/', trim((string) $row->vision)) ?: [];
-                    }
-                }
-            } catch (\Throwable $e) {
-                // silencioso
-            }
-        @endphp
-
         @include('partials.public.header', ['isHome' => false])
 
         <main class="pb-20">
@@ -79,26 +62,32 @@
                     <article class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Misión</h2>
                         <div class="mt-4 space-y-3 text-sm leading-relaxed text-brand-ink-soft">
-                            @forelse ($missionParagraphs as $paragraph)
-                                @if (trim($paragraph) !== '')
-                                    <p>{{ trim($paragraph) }}</p>
-                                @endif
-                            @empty
-                                <p>Ejecutar obra pública de calidad, en plazo y con plena sujeción a los pliegos junto a las Administraciones contratantes.</p>
-                            @endforelse
+                            <p>
+                                Ejecutar obra pública de calidad, en plazo y con plena sujeción a los pliegos de
+                                contratación, poniendo el rigor constructivo, la organización y los medios propios al
+                                servicio de las Administraciones contratantes.
+                            </p>
+                            <p>
+                                Coordinar íntegramente cada obra, desde la planificación inicial hasta la ejecución, el
+                                control y la entrega, garantizando el cumplimiento documental, la seguridad y el control
+                                de calidad que exige la dirección facultativa.
+                            </p>
                         </div>
                     </article>
 
                     <article class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Visión</h2>
                         <div class="mt-4 space-y-3 text-sm leading-relaxed text-brand-ink-soft">
-                            @forelse ($visionParagraphs as $paragraph)
-                                @if (trim($paragraph) !== '')
-                                    <p>{{ trim($paragraph) }}</p>
-                                @endif
-                            @empty
-                                <p>Ser un contratista de referencia del sector público en España, reconocido por la excelencia técnica y el cumplimiento de los pliegos.</p>
-                            @endforelse
+                            <p>
+                                Ser un contratista de referencia del sector público en España, reconocido por la
+                                excelencia técnica, el cumplimiento de los pliegos y la capacidad de ejecutar todo tipo
+                                de equipamientos e infraestructuras para la Administración.
+                            </p>
+                            <p>
+                                Consolidar la obra pública como núcleo de actividad de la compañía y acompañar a las
+                                Administraciones con soluciones constructivas fiables, sostenibles y duraderas para los
+                                ciudadanos.
+                            </p>
                         </div>
                     </article>
                 </div>

@@ -68,6 +68,10 @@
                         <div class="col-span-full rounded-2xl border border-brand-stone bg-white p-8 text-brand-ink-soft shadow-panel">No hay proyectos publicados todavía.</div>
                     @endforelse
                 </div>
+
+                <div class="mt-12">
+                    {{ $projects->links() }}
+                </div>
             </section>
         </main>
 

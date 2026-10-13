@@ -45,6 +45,10 @@ new class extends Component
                         <x-nav-link :href="route('content-management.edit')" :active="request()->routeIs('content-management.*')" wire:navigate>
                             Gestion de Contenido
                         </x-nav-link>
+
+                        <x-nav-link :href="route('admin.projects.index')" :active="request()->routeIs('admin.projects.*')" wire:navigate>
+                            Proyectos
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -69,6 +73,14 @@ new class extends Component
                         </x-dropdown-link>
 
                         @if (auth()->user()->hasRole('Administrador') || auth()->user()->hasRole('admin'))
+                            <x-dropdown-link :href="route('content-management.edit')" wire:navigate>
+                                Gestion de Contenido
+                            </x-dropdown-link>
+
+                            <x-dropdown-link :href="route('admin.projects.index')" wire:navigate>
+                                Proyectos
+                            </x-dropdown-link>
+
                             <x-dropdown-link :href="route('admin.accounts.index')" wire:navigate>
                                 Cuentas
                             </x-dropdown-link>
@@ -104,6 +116,10 @@ new class extends Component
                 <x-responsive-nav-link :href="route('content-management.edit')" :active="request()->routeIs('content-management.*')" wire:navigate>
                     Gestion de Contenido
                 </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('admin.projects.index')" :active="request()->routeIs('admin.projects.*')" wire:navigate>
+                    Proyectos
+                </x-responsive-nav-link>
             @endif
         </div>
 
@@ -119,6 +135,10 @@ new class extends Component
                 </x-responsive-nav-link>
 
                 @if (auth()->user()->hasRole('Administrador') || auth()->user()->hasRole('admin'))
+                    <x-responsive-nav-link :href="route('admin.projects.index')" wire:navigate>
+                        Proyectos
+                    </x-responsive-nav-link>
+
                     <x-responsive-nav-link :href="route('admin.accounts.index')" wire:navigate>
                         Cuentas
                     </x-responsive-nav-link>

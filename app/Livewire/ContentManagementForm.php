@@ -13,8 +13,6 @@ class ContentManagementForm extends Component
 {
     use WithFileUploads;
 
-    public string $mission = '';
-    public string $vision = '';
     public string $contact_email = '';
     public string $contact_phone = '';
     public string $facebook_url = '';
@@ -24,13 +22,9 @@ class ContentManagementForm extends Component
 
     public $logo;
     public $hero_image;
-    public $mission_image;
-    public $vision_image;
 
     public string $logoPreviewUrl = '';
     public string $heroPreviewUrl = '';
-    public string $missionPreviewUrl = '';
-    public string $visionPreviewUrl = '';
 
     public function mount(): void
     {
@@ -39,8 +33,6 @@ class ContentManagementForm extends Component
             SiteContent::defaults(),
         );
 
-        $this->mission = (string) $content->mission;
-        $this->vision = (string) $content->vision;
         $this->contact_email = (string) ($content->contact_email ?? '');
         $this->contact_phone = (string) ($content->contact_phone ?? '');
         $this->facebook_url = (string) ($content->facebook_url ?? '');
@@ -54,12 +46,8 @@ class ContentManagementForm extends Component
     public function save(): void
     {
         $validated = $this->validate([
-            'mission' => ['required', 'string'],
-            'vision' => ['required', 'string'],
             'logo' => ['nullable', 'image', 'max:2048'],
             'hero_image' => ['nullable', 'image', 'max:5120'],
-            'mission_image' => ['nullable', 'image', 'max:5120'],
-            'vision_image' => ['nullable', 'image', 'max:5120'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:255'],
             'facebook_url' => ['nullable', 'url', 'max:255'],
@@ -74,8 +62,6 @@ class ContentManagementForm extends Component
         );
 
         $payload = [
-            'mission' => trim($validated['mission']),
-            'vision' => trim($validated['vision']),
             'contact_email' => trim((string) ($validated['contact_email'] ?? '')),
             'contact_phone' => trim((string) ($validated['contact_phone'] ?? '')),
             'facebook_url' => trim((string) ($validated['facebook_url'] ?? '')),
@@ -95,10 +81,8 @@ class ContentManagementForm extends Component
         $content->update($payload);
 
         $this->storePageImage(PageImage::KEY_HERO, $this->hero_image);
-        $this->storePageImage(PageImage::KEY_MISSION, $this->mission_image);
-        $this->storePageImage(PageImage::KEY_VISION, $this->vision_image);
 
-        $this->reset('logo', 'hero_image', 'mission_image', 'vision_image');
+        $this->reset('logo', 'hero_image');
         $this->refreshPreviewUrls();
 
         session()->flash('status', 'Contenido e imagenes actualizados correctamente.');
@@ -137,12 +121,8 @@ class ContentManagementForm extends Component
             ->pluck('path', 'key');
 
         $heroPath = trim((string) ($storedImages[PageImage::KEY_HERO] ?? ''));
-        $missionPath = trim((string) ($storedImages[PageImage::KEY_MISSION] ?? ''));
-        $visionPath = trim((string) ($storedImages[PageImage::KEY_VISION] ?? ''));
 
         $this->heroPreviewUrl = $heroPath !== '' ? asset('storage/'.$heroPath) : $defaults[PageImage::KEY_HERO];
-        $this->missionPreviewUrl = $missionPath !== '' ? asset('storage/'.$missionPath) : $defaults[PageImage::KEY_MISSION];
-        $this->visionPreviewUrl = $visionPath !== '' ? asset('storage/'.$visionPath) : $defaults[PageImage::KEY_VISION];
     }
 
     public function render()

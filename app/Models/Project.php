@@ -17,6 +17,7 @@ class Project extends Model
         'status',
         'contracting_administration',
         'year',
+        'contract_data',
         'scope_of_works',
         'description',
         'cover_image',
