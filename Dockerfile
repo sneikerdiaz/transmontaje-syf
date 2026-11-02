@@ -1,12 +1,12 @@
 # --- Etapa 1: Compilar Assets (Tailwind / Vite) ---
-FROM node:20-alpine AS assets
+FROM node:24-alpine AS assets
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM php:8.4-fpm-alpine
+FROM php:8.4.27-fpm-alpine
 
 # Instalar Nginx, Supervisor y extensiones de PHP necesarias
 RUN apk add --no-cache nginx supervisor bash \
@@ -31,6 +31,7 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
 # Copiar archivos de configuración de Nginx y Supervisor
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-custom.ini
 
 EXPOSE 80
 
