@@ -85,7 +85,6 @@
                 <a href="{{ route('tsyf.capacidad') }}" class="transition-colors duration-300 hover:text-white">Capacidad técnica</a>
                 <a href="{{ route('tsyf.calidad') }}" class="transition-colors duration-300 hover:text-white">Calidad y medio ambiente</a>
                 <a href="{{ route('tsyf.obra-privada') }}" class="transition-colors duration-300 hover:text-white">Obra privada</a>
-                <a href="{{ route('tsyf.grupo') }}" class="transition-colors duration-300 hover:text-white">Grupo SYF</a>
                 <a href="{{ route('tsyf.trabajo') }}" class="transition-colors duration-300 hover:text-white">Trabaja con nosotros</a>
                 <a href="{{ route('tsyf.contacto') }}" class="transition-colors duration-300 hover:text-white">Contacto</a>
             </div>

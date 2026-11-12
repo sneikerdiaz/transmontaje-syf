@@ -22,7 +22,7 @@
                     <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Un criterio claro</h1>
                     <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-concrete-light md:text-base">
                         TRANSMONTAJE SYF es una constructora de obra pública. Nuestra actividad privada se limita a
-                        proyectos no residenciales vinculados al Grupo SYF y a clientes que comparten nuestros
+                        proyectos no residenciales para clientes corporativos que comparten nuestros
                         estándares técnicos.
                     </p>
                 </div>
@@ -40,7 +40,7 @@
                         <ul class="mt-5 space-y-3 text-sm leading-relaxed text-brand-ink-soft">
                             <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue"></span>Naves industriales y logísticas para el tejido empresarial.</li>
                             <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue"></span>Oficinas corporativas y sedes de empresa.</li>
-                            <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue"></span>Edificios singulares e inmuebles patrimoniales del Grupo SYF.</li>
+                            <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue"></span>Edificios singulares e inmuebles patrimoniales de uso corporativo.</li>
                             <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-blue"></span>Obra privada con cooperación de promotores públicos.</li>
                         </ul>
                     </article>
@@ -61,15 +61,6 @@
                     </article>
                 </div>
 
-                <div class="mt-10 rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
-                    <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Colaboración con el Grupo SYF</h2>
-                    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-ink-soft">
-                        A través del grupo empresarial, ejecutamos obra privada no residencial para sociedades del
-                        grupo (naves, oficinas y activos patrimoniales) aplicando los mismos protocolos de calidad,
-                        seguridad y plazos que en la obra pública. Conozca la estructura en
-                        <a href="{{ route('tsyf.grupo') }}" class="font-bold text-brand-blue underline decoration-brand-blue/40 underline-offset-4 transition-colors duration-300 hover:text-brand-accent">Grupo SYF</a>.
-                    </p>
-                </div>
             </section>
         </main>
 

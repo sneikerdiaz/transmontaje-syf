@@ -76,7 +76,7 @@ Route::get('notas-de-prensa', [TransmontajeController::class, 'notasPrensa'])->n
 Route::get('capacidad-tecnica', [TransmontajeController::class, 'capacidadTecnica'])->name('tsyf.capacidad');
 Route::get('calidad-y-medio-ambiente', [TransmontajeController::class, 'calidad'])->name('tsyf.calidad');
 Route::get('obra-privada', [TransmontajeController::class, 'obraPrivada'])->name('tsyf.obra-privada');
-Route::get('grupo-syf', [TransmontajeController::class, 'grupoSyf'])->name('tsyf.grupo');
+Route::permanentRedirect('grupo-syf', '/');
 Route::get('trabaja-con-nosotros', [TransmontajeController::class, 'trabajaConNosotros'])->name('tsyf.trabajo');
 Route::get('contacto', [TransmontajeController::class, 'contacto'])->name('tsyf.contacto');
 Route::post('contacto', [TransmontajeController::class, 'contactoStore'])->name('tsyf.contacto.store');

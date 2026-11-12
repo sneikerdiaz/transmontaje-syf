@@ -96,20 +96,6 @@ class TransmontajeController extends Controller
         return view('public.tsyf.obra-privada');
     }
 
-    public function grupoSyf(): View
-    {
-        $group = [
-            ['name' => 'TRANSMONTAJE SYF, S.L.', 'role' => 'Construcción de obra pública', 'text' => 'Contratista general especializado en licitaciones de Administraciones y organismos públicos.', 'url' => null],
-            ['name' => 'S & F GLOBAL CAPITAL', 'role' => 'Holding empresarial', 'text' => 'Cartera y estrategia corporativa del Grupo SYF.', 'url' => null],
-            ['name' => 'GESTIÓN DE ACTIVOS SYF, S.L.', 'role' => 'Sociedad patrimonialista', 'text' => 'Administración y puesta en valor del patrimonio inmobiliario del grupo.', 'url' => 'https://www.gestiondeactivossyf.com'],
-            ['name' => 'SUTESYF', 'role' => 'Suministros técnicos B2B', 'text' => 'Proveedor técnico de ferretería y materiales para profesionales.', 'url' => 'https://www.sutesyf.com'],
-            ['name' => 'SEFAM', 'role' => 'Fabricación de mobiliario', 'text' => 'Fabricación y montaje de mobiliario a medida para equipamientos públicos y privados.', 'url' => 'https://www.sefam-mobiliario.com'],
-            ['name' => 'PROJECT TRAVEL MANAGER SL', 'role' => 'Gestión de alojamientos', 'text' => 'Desarrollo y gestión operativa de alojamientos turísticos.', 'url' => 'https://www.projecttravelmanager.com'],
-        ];
-
-        return view('public.tsyf.grupo-syf', compact('group'));
-    }
-
     public function trabajaConNosotros(): View
     {
         $positions = [

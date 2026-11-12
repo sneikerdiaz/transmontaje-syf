@@ -96,7 +96,6 @@
             <a href="{{ route('tsyf.capacidad') }}" class="border-b-2 border-transparent py-3 text-center text-[0.72rem] font-bold uppercase leading-tight tracking-[0.12em] text-brand-smoke transition-all duration-300 hover:border-brand-accent hover:text-white">Capacidad técnica</a>
             <a href="{{ route('tsyf.calidad') }}" class="border-b-2 border-transparent py-3 text-center text-[0.72rem] font-bold uppercase leading-tight tracking-[0.12em] text-brand-smoke transition-all duration-300 hover:border-brand-accent hover:text-white">Calidad y medio ambiente</a>
             <a href="{{ route('tsyf.obra-privada') }}" class="border-b-2 border-transparent py-3 text-center text-[0.72rem] font-bold uppercase leading-tight tracking-[0.12em] text-brand-smoke transition-all duration-300 hover:border-brand-accent hover:text-white">Obra privada</a>
-            <a href="{{ route('tsyf.grupo') }}" class="border-b-2 border-transparent py-3 text-center text-[0.72rem] font-bold uppercase leading-tight tracking-[0.12em] text-brand-smoke transition-all duration-300 hover:border-brand-accent hover:text-white">Grupo SYF</a>
             <a href="{{ route('tsyf.trabajo') }}" class="border-b-2 border-transparent py-3 text-center text-[0.72rem] font-bold uppercase leading-tight tracking-[0.12em] text-brand-smoke transition-all duration-300 hover:border-brand-accent hover:text-white">Trabaja con nosotros</a>
             <a href="{{ route('tsyf.contacto') }}" class="border-b-2 border-transparent py-3 text-center text-[0.72rem] font-bold uppercase leading-tight tracking-[0.12em] text-brand-accent transition-all duration-300 hover:border-brand-accent hover:text-white">Contacto</a>
         </div>
@@ -115,7 +114,6 @@
                 <a href="{{ route('tsyf.capacidad') }}" class="transition-colors duration-300 hover:text-white">Capacidad técnica</a>
                 <a href="{{ route('tsyf.calidad') }}" class="transition-colors duration-300 hover:text-white">Calidad y medio ambiente</a>
                 <a href="{{ route('tsyf.obra-privada') }}" class="transition-colors duration-300 hover:text-white">Obra privada</a>
-                <a href="{{ route('tsyf.grupo') }}" class="transition-colors duration-300 hover:text-white">Grupo SYF</a>
                 <a href="{{ route('tsyf.trabajo') }}" class="transition-colors duration-300 hover:text-white">Trabaja con nosotros</a>
                 <a href="{{ route('tsyf.contacto') }}" class="transition-colors duration-300 hover:text-white">Contacto</a>
             </nav>
