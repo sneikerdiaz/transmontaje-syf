@@ -27,15 +27,16 @@
                 </div>
             </section>
 
-            <section class="mx-auto grid w-full max-w-7xl gap-10 px-6 py-16 lg:grid-cols-2 lg:px-8">
-                <div class="space-y-6">
-                    <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-brand-navy md:text-4xl">Trayectoria y vocación</h2>
+            <section class="mx-auto w-full max-w-7xl px-6 py-16 lg:px-8">
+                <div class="max-w-3xl space-y-6">
+                    <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-brand-navy md:text-4xl">Vocación constructora</h2>
                     <div class="space-y-4 text-sm leading-relaxed text-brand-ink-soft">
                         <p>
-                            Desde hace más de 25 años ejecutamos colegios, institutos, depuradoras, carreteras,
-                            hospitales y equipamientos públicos en toda España. Nuestra actividad se dirige a las
-                            Administraciones, organismos y direcciones facultativas con un único compromiso:
-                            cumplir el proyecto, en plazo y con la calidad que exigen los pliegos.
+                            Nuestro equipo reúne la capacidad técnica, la organización y los medios propios necesarios
+                            para ejecutar colegios, institutos, depuradoras, carreteras, hospitales y equipamientos
+                            públicos en toda España. Trabajamos para Administraciones, organismos y direcciones
+                            facultativas con un único compromiso: cumplir el proyecto, en plazo y con la calidad que
+                            exigen los pliegos.
                         </p>
                         <p>
                             No hacemos reformas de vivienda ni obra residencial. Cada contrato, cada equipo y cada
@@ -43,22 +44,9 @@
                             equipamiento durante décadas.
                         </p>
                     </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        @foreach ([
-                            ['v' => '+25', 'l' => 'años de experiencia'],
-                            ['v' => '+180', 'l' => 'obras ejecutadas'],
-                            ['v' => '120', 'l' => 'administraciones'],
-                            ['v' => '0', 'l' => 'viviendas particulares'],
-                        ] as $stat)
-                            <div class="rounded-2xl border border-brand-stone bg-white p-5 text-center shadow-panel">
-                                <p class="font-display text-3xl font-bold uppercase text-brand-accent">{{ $stat['v'] }}</p>
-                                <p class="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink-soft">{{ $stat['l'] }}</p>
-                            </div>
-                        @endforeach
-                    </div>
                 </div>
 
-                <div class="space-y-8">
+                <div class="mt-12 grid gap-6 md:grid-cols-2">
                     <article class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Misión</h2>
                         <div class="mt-4 space-y-3 text-sm leading-relaxed text-brand-ink-soft">

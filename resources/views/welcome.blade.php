@@ -22,13 +22,6 @@
 
             $heroImageUrl = (string) ($pageImages['hero'] ?? 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80');
 
-            $stats = [
-                ['value' => '+25', 'label' => 'Años de experiencia'],
-                ['value' => '+180', 'label' => 'Obras ejecutadas'],
-                ['value' => '120', 'label' => 'Administraciones contratantes'],
-                ['value' => '100%', 'label' => 'Obra pública'],
-            ];
-
             $areas = [
                 ['t' => 'Rehabilitación y reforma', 'd' => 'Edificios públicos y adecuaciones integrales', 'i' => 'building'],
                 ['t' => 'Obra civil', 'd' => 'Carreteras, variantes y reposición de servicios', 'i' => 'road'],
@@ -79,18 +72,6 @@
                             </a>
                         </div>
                     </div>
-                </div>
-            </section>
-
-            {{-- STATS --}}
-            <section class="border-b border-brand-stone/70 bg-brand-navy">
-                <div class="mx-auto grid w-full max-w-7xl grid-cols-2 gap-px px-6 lg:grid-cols-4 lg:px-8">
-                    @foreach ($stats as $stat)
-                        <div class="border-t border-white/10 py-8 pr-6">
-                            <p class="font-display text-4xl font-bold uppercase text-brand-accent">{{ $stat['value'] }}</p>
-                            <p class="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-smoke">{{ $stat['label'] }}</p>
-                        </div>
-                    @endforeach
                 </div>
             </section>
 
