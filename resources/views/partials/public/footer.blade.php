@@ -36,7 +36,7 @@
                     onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';"
                 >
                 <div>
-                    <p class="font-display text-3xl font-semibold uppercase leading-none tracking-tight text-white">Transmontaje SYF</p>
+                    <p class="font-display text-3xl font-semibold uppercase leading-none tracking-tight text-white">TMJ SYF</p>
                     <p class="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-brand-concrete-light">Construimos para lo público</p>
                 </div>
             </div>
