@@ -2,24 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Livewire\Admin\ProjectForm;
 use App\Models\PressNote;
 use App\Models\Project;
+use App\Services\MediaStorage;
+use App\Services\ProjectImageManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * CRUD de proyectos (obra pública) para el panel de Administración.
  *
- * Cada proyecto soporta ficha técnica, alcance, portada, galerías de proceso y
- * resultado, datos públicos del contrato y notas de prensa vinculadas.
- * Las imágenes se guardan en el disco de medios activo (public/s3) y se sirven
- * a través de la ruta proxy {@see MediaController::serve}.
+ * La creación y edición de los datos del proyecto, así como la gestión de sus
+ * imágenes, viven en el componente Livewire {@see ProjectForm}.
+ * Este controlador se encarga del listado, el borrado y las notas de prensa.
  */
 class AdminProjectController extends Controller
 {
-    protected const STATUSES = ['Finalizada', 'En ejecución', 'Adjudicada', 'En licitación'];
+    public function __construct(
+        private readonly ProjectImageManager $images,
+        private readonly MediaStorage $media,
+    ) {}
 
     public function index(): View
     {
@@ -37,35 +44,7 @@ class AdminProjectController extends Controller
         return view('admin.projects.form', [
             'project' => null,
             'pressNotes' => collect(),
-            'statusOptions' => self::STATUSES,
         ]);
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $this->validateProject($request);
-
-        $project = Project::create([
-            'name' => trim($validated['name']),
-            'slug' => $this->uniqueSlug(trim($validated['name'])),
-            'type' => trim($validated['type']),
-            'municipality' => trim($validated['municipality']),
-            'province' => trim($validated['province']),
-            'status' => $validated['status'],
-            'contracting_administration' => trim($validated['contracting_administration']),
-            'year' => trim($validated['year']),
-            'contract_data' => trim((string) ($validated['contract_data'] ?? '')),
-            'scope_of_works' => trim($validated['scope_of_works']),
-            'description' => trim((string) ($validated['description'] ?? '')),
-            'cover_image' => $this->storeUpload($request->file('cover_image')),
-            'gallery_proceso' => $this->storeGallery($request->file('gallery_proceso')),
-            'gallery_resultado' => $this->storeGallery($request->file('gallery_resultado')),
-            'sort_order' => (int) ($validated['sort_order'] ?? 0),
-        ]);
-
-        return redirect()
-            ->route('admin.projects.edit', $project)
-            ->with('status', 'Proyecto creado correctamente. Ahora puedes añadir sus notas de prensa y galería.');
     }
 
     public function edit(Project $project): View
@@ -75,64 +54,49 @@ class AdminProjectController extends Controller
         return view('admin.projects.form', [
             'project' => $project,
             'pressNotes' => $project->pressNotes,
-            'statusOptions' => self::STATUSES,
         ]);
-    }
-
-    public function update(Request $request, Project $project): RedirectResponse
-    {
-        $validated = $this->validateProject($request);
-
-        $data = [
-            'name' => trim($validated['name']),
-            'slug' => $this->uniqueSlug(trim($validated['name']), $project->id),
-            'type' => trim($validated['type']),
-            'municipality' => trim($validated['municipality']),
-            'province' => trim($validated['province']),
-            'status' => $validated['status'],
-            'contracting_administration' => trim($validated['contracting_administration']),
-            'year' => trim($validated['year']),
-            'contract_data' => trim((string) ($validated['contract_data'] ?? '')),
-            'scope_of_works' => trim($validated['scope_of_works']),
-            'description' => trim((string) ($validated['description'] ?? '')),
-            'sort_order' => (int) ($validated['sort_order'] ?? 0),
-        ];
-
-        if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $this->storeUpload($request->file('cover_image'));
-        }
-
-        if ($request->hasFile('gallery_proceso')) {
-            $data['gallery_proceso'] = $this->storeGallery($request->file('gallery_proceso'));
-        }
-
-        if ($request->hasFile('gallery_resultado')) {
-            $data['gallery_resultado'] = $this->storeGallery($request->file('gallery_resultado'));
-        }
-
-        $project->update($data);
-
-        return redirect()
-            ->route('admin.projects.edit', $project)
-            ->with('status', 'Proyecto actualizado correctamente.');
     }
 
     public function destroy(Project $project): RedirectResponse
     {
-        $project->pressNotes()->delete();
+        foreach ($project->images()->get() as $image) {
+            $this->images->remove($image);
+        }
+
+        // Se borra una a una para que se ejecute la limpieza del PDF asociado.
+        foreach ($project->pressNotes()->get() as $note) {
+            $note->delete();
+        }
 
         $project->delete();
 
         return redirect()
             ->route('admin.projects.index')
-            ->with('status', 'Proyecto y sus notas de prensa eliminados correctamente.');
+            ->with('status', 'Proyecto, sus imágenes y sus notas de prensa eliminados correctamente.');
     }
 
     public function storeNote(Request $request, Project $project): RedirectResponse
     {
         $validated = $this->validateNote($request);
 
-        $project->pressNotes()->create($validated);
+        $payload = $this->notePayload($validated);
+        $storedPath = null;
+
+        try {
+            if ($request->hasFile('document')) {
+                $file = $request->file('document');
+                $storedPath = $this->media->store($file, 'press-notes');
+                $payload = array_merge($payload, $this->documentPayload($file, $storedPath));
+            }
+
+            $project->pressNotes()->create($payload);
+        } catch (Throwable $exception) {
+            if ($storedPath !== null) {
+                $this->media->deleteIfUnreferenced($storedPath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('admin.projects.edit', $project)
@@ -145,9 +109,33 @@ class AdminProjectController extends Controller
             abort(404);
         }
 
-        $validated = $this->validateNote($request);
+        $validated = $this->validateNote($request, $note);
 
-        $note->update($validated);
+        $payload = $this->notePayload($validated);
+        $oldPath = $note->document_path;
+        $newPath = null;
+
+        if ($request->hasFile('document')) {
+            $file = $request->file('document');
+            $newPath = $this->media->store($file, 'press-notes');
+            $payload = array_merge($payload, $this->documentPayload($file, $newPath));
+        } elseif ($request->boolean('remove_document')) {
+            $payload = array_merge($payload, $this->emptyDocumentPayload());
+        }
+
+        try {
+            $note->update($payload);
+        } catch (Throwable $exception) {
+            if ($newPath !== null) {
+                $this->media->deleteIfUnreferenced($newPath);
+            }
+
+            throw $exception;
+        }
+
+        if (filled($oldPath) && $oldPath !== $note->document_path) {
+            $this->media->deleteIfUnreferenced($oldPath);
+        }
 
         return redirect()
             ->route('admin.projects.edit', $project)
@@ -167,89 +155,66 @@ class AdminProjectController extends Controller
             ->with('status', 'Nota de prensa eliminada correctamente.');
     }
 
-    private function validateProject(Request $request): array
+    private function validateNote(Request $request, ?PressNote $note = null): array
     {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', 'string', 'max:255'],
-            'municipality' => ['required', 'string', 'max:255'],
-            'province' => ['required', 'string', 'max:255'],
-            'status' => ['required', 'string', 'in:' . implode(',', self::STATUSES)],
-            'contracting_administration' => ['required', 'string', 'max:255'],
-            'year' => ['required', 'string', 'max:20'],
-            'contract_data' => ['nullable', 'string', 'max:2000'],
-            'scope_of_works' => ['required', 'string'],
-            'description' => ['nullable', 'string'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'cover_image' => ['nullable', 'image', 'max:10240'],
-            'gallery_proceso' => ['nullable', 'array', 'max:30'],
-            'gallery_proceso.*' => ['image', 'max:10240'],
-            'gallery_resultado' => ['nullable', 'array', 'max:30'],
-            'gallery_resultado.*' => ['image', 'max:10240'],
-        ]);
-    }
-
-    private function validateNote(Request $request): array
-    {
-        return $request->validate([
+        $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'media_name' => ['required', 'string', 'max:255'],
             'published_at' => ['required', 'date'],
             'summary' => ['nullable', 'string'],
-            'external_url' => ['required', 'url', 'max:255'],
+            'external_url' => ['nullable', 'url', 'max:255'],
+            'document' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
+            'remove_document' => ['nullable', 'boolean'],
         ]);
-    }
 
-    private function uniqueSlug(string $name, ?int $exceptId = null): string
-    {
-        $base = Str::slug($name);
-        $slug = $base;
-        $i = 2;
+        $hasNewDocument = $request->hasFile('document');
+        $hasExistingDocument = $note?->hasDocument() === true && ! $request->boolean('remove_document');
 
-        while (Project::where('slug', $slug)
-            ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
-            ->exists()) {
-            $slug = $base . '-' . $i++;
+        if (blank($validated['external_url'] ?? null) && ! $hasNewDocument && ! $hasExistingDocument) {
+            throw ValidationException::withMessages([
+                'external_url' => 'Indica la URL de la noticia o adjunta un documento PDF.',
+            ]);
         }
 
-        return $slug;
+        return $validated;
     }
 
     /**
-     * Sube una imagen al disco de medios activo y devuelve su URL pública.
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
      */
-    private function storeUpload(?\Symfony\Component\HttpFoundation\File\UploadedFile $file): ?string
+    private function notePayload(array $validated): array
     {
-        if ($file === null) {
-            return null;
-        }
-
-        $path = $file->store('projects', $this->mediaDisk());
-
-        return route('storage.serve', $path);
+        return [
+            'title' => trim($validated['title']),
+            'media_name' => trim($validated['media_name']),
+            'published_at' => $validated['published_at'],
+            'summary' => filled($validated['summary'] ?? null) ? trim((string) $validated['summary']) : null,
+            'external_url' => filled($validated['external_url'] ?? null) ? trim((string) $validated['external_url']) : null,
+        ];
     }
 
     /**
-     * Sube una lista de imágenes y devuelve un array de URLs públicas (o null).
+     * @return array{document_path: string, document_original_name: string, document_size: int}
      */
-    private function storeGallery(?array $files): ?array
+    private function documentPayload(UploadedFile $file, string $path): array
     {
-        if (empty($files)) {
-            return null;
-        }
-
-        $urls = [];
-        foreach ($files as $file) {
-            if ($file) {
-                $urls[] = $this->storeUpload($file);
-            }
-        }
-
-        return $urls === [] ? null : $urls;
+        return [
+            'document_path' => $path,
+            'document_original_name' => $file->getClientOriginalName(),
+            'document_size' => (int) $file->getSize(),
+        ];
     }
 
-    private function mediaDisk(): string
+    /**
+     * @return array{document_path: null, document_original_name: null, document_size: null}
+     */
+    private function emptyDocumentPayload(): array
     {
-        return env('MEDIA_DRIVER', 'public') === 's3' ? 's3' : 'public';
+        return [
+            'document_path' => null,
+            'document_original_name' => null,
+            'document_size' => null,
+        ];
     }
 }

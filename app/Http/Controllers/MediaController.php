@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\GalleryImage;
 use App\Models\ServiceImage;
+use App\Services\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class MediaController extends Controller
 {
@@ -27,6 +29,8 @@ class MediaController extends Controller
             'max_files' => 30,
         ],
     ];
+
+    public function __construct(private readonly MediaStorage $media) {}
 
     public function index(string $type): View
     {
@@ -52,10 +56,10 @@ class MediaController extends Controller
             'image' => ['required', 'image', 'max:10240'],
         ]);
 
-        $path = $validated['image']->store($config['disk_folder'], $this->mediaDisk());
+        $path = $this->media->store($validated['image'], $config['disk_folder']);
 
         return response()->json([
-            'url' => route('storage.serve', $path),
+            'url' => $this->media->url($path),
             'path' => $path,
             'original_name' => $validated['image']->getClientOriginalName(),
         ]);
@@ -68,22 +72,34 @@ class MediaController extends Controller
         $model = $config['model'];
 
         $validated = $request->validate([
-            'images' => ['required', 'array', 'max:' . $config['max_files']],
-            'images.*.path' => ['required', 'string'],
-            'images.*.original_name' => ['nullable', 'string'],
+            'images' => ['required', 'array', 'max:'.$config['max_files']],
+            'images.*.file' => ['required', 'image', 'max:10240'],
+            'images.*.original_name' => ['nullable', 'string', 'max:255'],
             'images.*.sort_order' => ['required', 'integer', 'min:0'],
         ]);
 
-        DB::transaction(function () use ($model, $validated) {
-            $sortOrder = 0;
-            foreach ($validated['images'] as $imageData) {
-                $model::create([
-                    'path' => $imageData['path'],
-                    'original_name' => $imageData['original_name'] ?? basename($imageData['path']),
-                    'sort_order' => $imageData['sort_order'] ?? $sortOrder++,
-                ]);
+        $storedPaths = [];
+
+        try {
+            DB::transaction(function () use ($model, $config, $validated, &$storedPaths) {
+                foreach ($validated['images'] as $imageData) {
+                    $path = $this->media->store($imageData['file'], $config['disk_folder']);
+                    $storedPaths[] = $path;
+
+                    $model::create([
+                        'path' => $path,
+                        'original_name' => $imageData['original_name'] ?? $imageData['file']->getClientOriginalName(),
+                        'sort_order' => $imageData['sort_order'] ?? 0,
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            foreach ($storedPaths as $path) {
+                $this->media->deleteIfUnreferenced($path);
             }
-        });
+
+            throw $exception;
+        }
 
         return back()->with('status', 'Imágenes guardadas correctamente.');
     }
@@ -96,7 +112,7 @@ class MediaController extends Controller
 
         $validated = $request->validate([
             'ordered_ids' => ['required', 'array'],
-            'ordered_ids.*' => ['integer', 'exists:' . $model::getTable() . ',id'],
+            'ordered_ids.*' => ['integer', 'exists:'.(new $model)->getTable().',id'],
         ]);
 
         DB::transaction(function () use ($model, $validated) {
@@ -119,9 +135,7 @@ class MediaController extends Controller
 
         $image->delete();
 
-        if (! $model::where('path', $path)->exists()) {
-            Storage::disk($this->mediaDisk())->delete($path);
-        }
+        $this->media->deleteIfUnreferenced($path);
 
         return response()->json(['success' => true]);
     }
@@ -133,12 +147,11 @@ class MediaController extends Controller
         $model = $config['model'];
 
         $paths = $model::pluck('path')->all();
+
         $model::query()->delete();
 
         foreach ($paths as $path) {
-            if (! $model::where('path', $path)->exists()) {
-                Storage::disk($this->mediaDisk())->delete($path);
-            }
+            $this->media->deleteIfUnreferenced($path);
         }
 
         return response()->json(['success' => true]);
@@ -157,11 +170,12 @@ class MediaController extends Controller
      */
     public function serve(string $path)
     {
-        $active = $this->mediaDisk();
+        $active = $this->media->disk();
         $fallback = $active === 's3' ? 'public' : 's3';
 
-        foreach ([$active, $fallback] as $diskName) {
+        foreach (array_unique([$active, $fallback]) as $diskName) {
             $disk = Storage::disk($diskName);
+
             if ($disk->exists($path)) {
                 $response = $disk->response($path);
                 $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
@@ -171,13 +185,5 @@ class MediaController extends Controller
         }
 
         abort(404);
-    }
-
-    /**
-     * Disco de medios activo: 's3' si MEDIA_DRIVER=s3, si no 'public' (local).
-     */
-    private function mediaDisk(): string
-    {
-        return env('MEDIA_DRIVER', 'public') === 's3' ? 's3' : 'public';
     }
 }

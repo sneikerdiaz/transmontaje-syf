@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\ContentManagementController;
 use App\Http\Controllers\AccountManagementController;
 use App\Http\Controllers\AdminProjectController;
-use App\Http\Controllers\TransmontajeController;
+use App\Http\Controllers\ContentManagementController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\TransmontajeController;
 use App\Models\PageImage;
 use App\Models\PressNote;
 use App\Models\Project;
@@ -19,6 +19,7 @@ Route::get('/storage/{path}', [MediaController::class, 'serve'])
 
 Route::get('/', function () {
     $projects = Project::query()
+        ->with('images')
         ->withCount('pressNotes')
         ->orderBy('sort_order')
         ->take(3)
@@ -73,6 +74,7 @@ Route::get('areas-de-actuacion', [TransmontajeController::class, 'areas'])->name
 Route::get('proyectos', [TransmontajeController::class, 'proyectos'])->name('tsyf.proyectos');
 Route::get('proyectos/{project:slug}', [TransmontajeController::class, 'proyectoShow'])->name('tsyf.proyecto');
 Route::get('notas-de-prensa', [TransmontajeController::class, 'notasPrensa'])->name('tsyf.notas-prensa');
+Route::get('notas-de-prensa/{note}/documento', [TransmontajeController::class, 'notaDocumento'])->name('tsyf.nota.document');
 Route::get('capacidad-tecnica', [TransmontajeController::class, 'capacidadTecnica'])->name('tsyf.capacidad');
 Route::get('calidad-y-medio-ambiente', [TransmontajeController::class, 'calidad'])->name('tsyf.calidad');
 Route::get('obra-privada', [TransmontajeController::class, 'obraPrivada'])->name('tsyf.obra-privada');
@@ -95,14 +97,8 @@ Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(funct
     Route::get('admin/proyectos/crear', [AdminProjectController::class, 'create'])
         ->name('admin.projects.create');
 
-    Route::post('admin/proyectos', [AdminProjectController::class, 'store'])
-        ->name('admin.projects.store');
-
     Route::get('admin/proyectos/{project}/editar', [AdminProjectController::class, 'edit'])
         ->name('admin.projects.edit');
-
-    Route::put('admin/proyectos/{project}', [AdminProjectController::class, 'update'])
-        ->name('admin.projects.update');
 
     Route::delete('admin/proyectos/{project}', [AdminProjectController::class, 'destroy'])
         ->name('admin.projects.destroy');

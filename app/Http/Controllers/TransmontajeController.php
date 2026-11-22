@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\PressNote;
 use App\Models\Project;
 use App\Models\SiteContent;
+use App\Services\MediaStorage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Páginas públicas del sitio TRANSMONTAJE SYF, S.L.
@@ -56,6 +59,7 @@ class TransmontajeController extends Controller
     public function proyectos(): View
     {
         $projects = Project::query()
+            ->with('images')
             ->withCount('pressNotes')
             ->orderBy('sort_order')
             ->orderBy('year', 'desc')
@@ -66,7 +70,7 @@ class TransmontajeController extends Controller
 
     public function proyectoShow(Project $project): View
     {
-        $project->load('pressNotes');
+        $project->load(['pressNotes', 'images']);
 
         return view('public.tsyf.proyecto-show', compact('project'));
     }
@@ -79,6 +83,17 @@ class TransmontajeController extends Controller
             ->get();
 
         return view('public.tsyf.notas-prensa', compact('notes'));
+    }
+
+    public function notaDocumento(PressNote $note): Response
+    {
+        abort_unless($note->hasDocument(), 404);
+
+        return app(MediaStorage::class)->fileResponse(
+            $note->document_path,
+            $note->document_original_name ?: 'nota-de-prensa.pdf',
+            'application/pdf',
+        );
     }
 
     public function capacidadTecnica(): View
@@ -131,7 +146,7 @@ class TransmontajeController extends Controller
         return view('public.tsyf.contacto', compact('contactEmail', 'contactPhone', 'contactPhoneHref'));
     }
 
-    public function contactoStore(Request $request): \Illuminate\Http\RedirectResponse
+    public function contactoStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

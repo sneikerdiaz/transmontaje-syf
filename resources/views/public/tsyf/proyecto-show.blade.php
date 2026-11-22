@@ -53,51 +53,48 @@
                     <section class="space-y-8">
                         <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-brand-navy">Galería fotográfica</h2>
 
-                        @if (!empty($project->gallery_proceso))
-                            <div class="rounded-2xl border border-brand-stone bg-white p-6 shadow-panel">
-                                <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-brand-blue">
-                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-brand-blue/10 text-brand-blue">&#9312;</span>
-                                    Proceso de ejecución
-                                </p>
-                                <div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
-                                    @foreach ($project->gallery_proceso as $image)
-                                        <button
-                                            type="button"
-                                            class="group overflow-hidden rounded-xl border border-brand-stone focus:outline-none focus:ring-2 focus:ring-brand-blue"
-                                            data-ptm-gallery-open
-                                            data-image-src="{{ $image }}"
-                                            data-image-alt="Proceso de {{ $project->name }}"
-                                            aria-label="Ampliar imagen de proceso"
-                                        >
-                                            <img src="{{ $image }}" alt="Proceso de obra de {{ $project->name }}" class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
-                                        </button>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
+                        @php
+                            $galleries = $project->galleriesForDisplay();
+                        @endphp
 
-                        @if (!empty($project->gallery_resultado))
+                        @forelse ($galleries as $gallery)
+                            @php
+                                $isProceso = $gallery['key'] === 'proceso';
+                                $labelClass = $isProceso ? 'text-brand-blue' : 'text-brand-green-soft';
+                                $badgeClass = $isProceso ? 'bg-brand-blue/10 text-brand-blue' : 'bg-brand-green/10 text-brand-green';
+                                $ringClass = $isProceso ? 'focus:ring-brand-blue' : 'focus:ring-brand-green';
+                                $altLabel = $isProceso ? 'Proceso' : 'Resultado';
+                            @endphp
+
                             <div class="rounded-2xl border border-brand-stone bg-white p-6 shadow-panel">
-                                <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-brand-green-soft">
-                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-brand-green/10 text-brand-green">&#9313;</span>
-                                    Resultado final
-                                </p>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] {{ $labelClass }}">
+                                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-md {{ $badgeClass }}">{{ $isProceso ? '①' : '②' }}</span>
+                                        {{ $gallery['title'] }}
+                                    </p>
+                                    <span class="text-[0.65rem] font-semibold uppercase tracking-wider text-brand-smoke">{{ count($gallery['images']) }} imagen(es)</span>
+                                </div>
+                                <p class="mt-2 text-xs leading-relaxed text-brand-ink-soft">{{ $gallery['description'] }}</p>
                                 <div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
-                                    @foreach ($project->gallery_resultado as $image)
+                                    @foreach ($gallery['images'] as $image)
                                         <button
                                             type="button"
-                                            class="group overflow-hidden rounded-xl border border-brand-stone focus:outline-none focus:ring-2 focus:ring-brand-green"
+                                            class="group overflow-hidden rounded-xl border border-brand-stone focus:outline-none focus:ring-2 {{ $ringClass }}"
                                             data-ptm-gallery-open
                                             data-image-src="{{ $image }}"
-                                            data-image-alt="Resultado de {{ $project->name }}"
-                                            aria-label="Ampliar imagen de resultado"
+                                            data-image-alt="{{ $altLabel }} de {{ $project->name }}"
+                                            aria-label="Ampliar imagen de {{ strtolower($altLabel) }}"
                                         >
-                                            <img src="{{ $image }}" alt="Resultado final de {{ $project->name }}" class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
+                                            <img src="{{ $image }}" alt="{{ $altLabel }} de la obra {{ $project->name }}" class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">
                                         </button>
                                     @endforeach
                                 </div>
                             </div>
-                        @endif
+                        @empty
+                            <p class="rounded-2xl border border-dashed border-brand-stone bg-white p-6 text-sm text-brand-ink-soft shadow-panel">
+                                Este proyecto todavía no tiene fotografías publicadas.
+                            </p>
+                        @endforelse
                     </section>
                 </div>
 
@@ -152,9 +149,24 @@
                                 @if ($note->summary)
                                     <p class="mt-2 text-xs leading-relaxed text-brand-ink-soft">{{ \Illuminate\Support\Str::limit($note->summary, 140) }}</p>
                                 @endif
-                                <a href="{{ $note->external_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center rounded-md border border-brand-blue/40 bg-brand-blue/5 px-4 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">
-                                    Ver noticia en el medio <span aria-hidden="true" class="ml-1">&#8599;</span>
-                                </a>
+                                @if ($note->hasExternalUrl())
+                                    <a href="{{ $note->external_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center rounded-md border border-brand-blue/40 bg-brand-blue/5 px-4 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">
+                                        Ver noticia en el medio <span aria-hidden="true" class="ml-1">&#8599;</span>
+                                    </a>
+                                @endif
+
+                                @if ($note->hasDocument())
+                                    <a href="{{ $note->documentUrl() }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 rounded-md border border-brand-accent/50 bg-brand-accent-soft px-4 py-2 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-brand-accent transition-all duration-300 hover:bg-brand-accent-soft/70">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        Ver nota en PDF
+                                        @if ($note->documentSizeForHumans())
+                                            <span class="text-[0.6rem] font-semibold normal-case tracking-normal opacity-80">({{ $note->documentSizeForHumans() }})</span>
+                                        @endif
+                                    </a>
+                                @endif
                             </article>
                         @empty
                             <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">Esta obra no tiene notas de prensa asociadas.</p>

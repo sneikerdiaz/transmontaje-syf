@@ -22,8 +22,8 @@
                     <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Nuestras obras en los medios</h1>
                     <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-concrete-light md:text-base">
                         Noticias publicadas por diarios regionales y locales sobre nuestras obras de construcción de
-                        escuelas, depuradoras, carreteras y hospitales. Cada nota enlaza al medio original y a la
-                        ficha técnica del proyecto en esta web.
+                        escuelas, depuradoras, carreteras y hospitales. Cada nota enlaza al medio original o adjunta la
+                        reseña en PDF, y permite acceder a la ficha técnica del proyecto en esta web.
                     </p>
                 </div>
             </section>
@@ -47,9 +47,25 @@
                         </div>
 
                         <div class="flex flex-wrap items-start gap-3 md:flex-col md:items-end md:justify-center">
-                            <a href="{{ $note->external_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-brand-blue px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white transition-all duration-300 hover:brightness-110">
-                                Ver noticia en el medio <span aria-hidden="true" class="ml-1">&#8599;</span>
-                            </a>
+                            @if ($note->hasExternalUrl())
+                                <a href="{{ $note->external_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-brand-blue px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white transition-all duration-300 hover:brightness-110">
+                                    Ver noticia en el medio <span aria-hidden="true" class="ml-1">&#8599;</span>
+                                </a>
+                            @endif
+
+                            @if ($note->hasDocument())
+                                <a href="{{ $note->documentUrl() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-md border border-brand-accent/50 bg-brand-accent-soft px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-accent transition-all duration-300 hover:bg-brand-accent-soft/70">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    Ver nota en PDF
+                                    @if ($note->documentSizeForHumans())
+                                        <span class="text-[0.6rem] font-semibold normal-case tracking-normal opacity-80">({{ $note->documentSizeForHumans() }})</span>
+                                    @endif
+                                </a>
+                            @endif
+
                             @if ($note->project)
                                 <a href="{{ route('tsyf.proyecto', $note->project) }}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">
                                     Ficha del proyecto <span aria-hidden="true">&#8594;</span>
