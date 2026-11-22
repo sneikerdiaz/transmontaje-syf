@@ -2,12 +2,11 @@
 
 namespace App\Providers;
 
-use App\Models\SiteContent;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Branding;
+use App\Services\MediaStorage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\URL; 
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,7 +15,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(Branding::class, fn (): Branding => new Branding(
+            $this->app->make(MediaStorage::class),
+        ));
     }
 
     /**
@@ -24,25 +25,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('*', function (): void {
-            $defaultLogoUrl = asset('logos/transmontaje.png');
-            $logoUrl = $defaultLogoUrl;
+        View::composer('*', function ($view): void {
+            $logoUrl = app(Branding::class)->logoUrl();
 
-            if (Schema::hasTable('site_contents') && Schema::hasColumn('site_contents', 'logo_path')) {
-                $logoPath = trim((string) SiteContent::query()->value('logo_path'));
-
-                if ($logoPath !== '' && Storage::disk('public')->exists($logoPath)) {
-                    $logoUrl = asset('storage/'.$logoPath);
-                }
-            }
-
-            View::share('siteLogoUrl', $logoUrl);
-            View::share('siteFaviconUrl', $logoUrl);
+            $view->with('siteLogoUrl', $logoUrl);
+            $view->with('siteFaviconUrl', $logoUrl);
         });
 
         // 1. Detectar el host del túnel dinámicamente y forzar la URL base con HTTPS
         if (request()->hasHeader('X-Forwarded-Host')) {
-            URL::forceRootUrl('https://' . request()->header('X-Forwarded-Host'));
+            URL::forceRootUrl('https://'.request()->header('X-Forwarded-Host'));
         }
 
         // 2. Forzar esquemas de assets y paginación a HTTPS si viene de un túnel

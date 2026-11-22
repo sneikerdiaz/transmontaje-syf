@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SiteContent;
+use App\Services\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,10 +13,7 @@ class ContentManagementController extends Controller
 {
     public function edit(): View
     {
-        $content = SiteContent::query()->firstOrCreate(
-            ['id' => 1],
-            SiteContent::defaults(),
-        );
+        $content = SiteContent::query()->firstOrCreate([], SiteContent::defaults());
 
         return view('content.edit', compact('content'));
     }
@@ -32,10 +30,7 @@ class ContentManagementController extends Controller
             'youtube_url' => ['nullable', 'url', 'max:255'],
         ]);
 
-        $content = SiteContent::query()->firstOrCreate(
-            ['id' => 1],
-            SiteContent::defaults(),
-        );
+        $content = SiteContent::query()->firstOrCreate([], SiteContent::defaults());
 
         $payload = [
             'contact_email' => $validated['contact_email'] ?? '',
@@ -47,11 +42,11 @@ class ContentManagementController extends Controller
         ];
 
         if ($request->hasFile('logo')) {
-            if ($content->logo_path && Storage::disk('public')->exists($content->logo_path)) {
-                Storage::disk('public')->delete($content->logo_path);
+            if ($content->logo_path && Storage::disk(app(MediaStorage::class)->disk())->exists($content->logo_path)) {
+                Storage::disk(app(MediaStorage::class)->disk())->delete($content->logo_path);
             }
 
-            $payload['logo_path'] = $request->file('logo')->store('branding', 'public');
+            $payload['logo_path'] = app(MediaStorage::class)->store($request->file('logo'), 'branding');
         }
 
         $content->update($payload);

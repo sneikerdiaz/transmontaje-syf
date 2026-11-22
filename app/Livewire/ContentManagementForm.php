@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\PageImage;
 use App\Models\SiteContent;
+use App\Services\MediaStorage;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -14,24 +15,28 @@ class ContentManagementForm extends Component
     use WithFileUploads;
 
     public string $contact_email = '';
+
     public string $contact_phone = '';
+
     public string $facebook_url = '';
+
     public string $twitter_url = '';
+
     public string $instagram_url = '';
+
     public string $youtube_url = '';
 
     public $logo;
+
     public $hero_image;
 
     public string $logoPreviewUrl = '';
+
     public string $heroPreviewUrl = '';
 
     public function mount(): void
     {
-        $content = SiteContent::query()->firstOrCreate(
-            ['id' => 1],
-            SiteContent::defaults(),
-        );
+        $content = SiteContent::query()->firstOrCreate([], SiteContent::defaults());
 
         $this->contact_email = (string) ($content->contact_email ?? '');
         $this->contact_phone = (string) ($content->contact_phone ?? '');
@@ -56,10 +61,7 @@ class ContentManagementForm extends Component
             'youtube_url' => ['nullable', 'url', 'max:255'],
         ]);
 
-        $content = SiteContent::query()->firstOrCreate(
-            ['id' => 1],
-            SiteContent::defaults(),
-        );
+        $content = SiteContent::query()->firstOrCreate([], SiteContent::defaults());
 
         $payload = [
             'contact_email' => trim((string) ($validated['contact_email'] ?? '')),
@@ -71,11 +73,11 @@ class ContentManagementForm extends Component
         ];
 
         if ($this->logo instanceof TemporaryUploadedFile) {
-            if ($content->logo_path && Storage::disk('public')->exists($content->logo_path)) {
-                Storage::disk('public')->delete($content->logo_path);
+            if ($content->logo_path && Storage::disk(app(MediaStorage::class)->disk())->exists($content->logo_path)) {
+                Storage::disk(app(MediaStorage::class)->disk())->delete($content->logo_path);
             }
 
-            $payload['logo_path'] = $this->logo->store('branding', 'public');
+            $payload['logo_path'] = app(MediaStorage::class)->store($this->logo, 'branding');
         }
 
         $content->update($payload);
@@ -99,11 +101,11 @@ class ContentManagementForm extends Component
             ['path' => ''],
         );
 
-        if ($pageImage->path && Storage::disk('public')->exists($pageImage->path)) {
-            Storage::disk('public')->delete($pageImage->path);
+        if ($pageImage->path && Storage::disk(app(MediaStorage::class)->disk())->exists($pageImage->path)) {
+            Storage::disk(app(MediaStorage::class)->disk())->delete($pageImage->path);
         }
 
-        $pageImage->path = $file->store('page', 'public');
+        $pageImage->path = app(MediaStorage::class)->store($file, 'page');
         $pageImage->save();
     }
 

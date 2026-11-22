@@ -81,7 +81,8 @@ Route::get('obra-privada', [TransmontajeController::class, 'obraPrivada'])->name
 Route::permanentRedirect('grupo-syf', '/');
 Route::get('trabaja-con-nosotros', [TransmontajeController::class, 'trabajaConNosotros'])->name('tsyf.trabajo');
 Route::get('contacto', [TransmontajeController::class, 'contacto'])->name('tsyf.contacto');
-Route::post('contacto', [TransmontajeController::class, 'contactoStore'])->name('tsyf.contacto.store');
+Route::post('contacto', [TransmontajeController::class, 'contactoStore'])->middleware('throttle:5,1')
+    ->name('tsyf.contacto.store');
 
 Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(function () {
     Route::get('content-management', [ContentManagementController::class, 'edit'])

@@ -155,6 +155,7 @@ class TransmontajeController extends Controller
             'entity' => ['nullable', 'string', 'max:255'],
             'area' => ['required', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:3000'],
+            'website' => ['prohibited'],
         ]);
 
         $this->sendContactEmail($validated);
@@ -202,7 +203,7 @@ class TransmontajeController extends Controller
                 $message->to($to)->subject('Consulta web — TRANSMONTAJE SYF: contacto');
             });
         } catch (\Throwable $e) {
-            // Silencioso: nunca romper la página por un fallo de correo.
+            report($e);
         }
     }
 }
