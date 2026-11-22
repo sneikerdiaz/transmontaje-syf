@@ -30,7 +30,7 @@ new class extends Component
         </h2>
 
         <p class="mt-2 text-sm leading-relaxed text-brand-ink-soft">
-            {{ __('Una vez que tu cuenta sea eliminada, todos sus recursos y datos serán eliminados permanentemente. Antes de eliminar tu cuenta, por favor descarga cualquier dato o información que desees conservar.') }}
+            {{ __('Al eliminar tu cuenta, el acceso quedará suspendido y tus datos dejarán de utilizarse. Si necesitas recuperar el acceso, contacta con la administración. Antes de continuar, descarga cualquier dato o información que desees conservar.') }}
         </p>
     </header>
 
@@ -47,7 +47,7 @@ new class extends Component
             </h2>
 
             <p class="mt-2 text-sm leading-relaxed text-brand-ink-soft">
-                {{ __('Una vez que tu cuenta sea eliminada, todos sus recursos y datos serán eliminados permanentemente. Por favor ingresa tu contraseña para confirmar que deseas eliminar permanentemente tu cuenta.') }}
+                {{ __('Al eliminar tu cuenta, el acceso quedará suspendido y tus datos dejarán de utilizarse. Si más adelante necesitas reactivarla, contacta con la administración. Por favor, ingresa tu contraseña para confirmar.') }}
             </p>
 
             <div class="mt-6">
