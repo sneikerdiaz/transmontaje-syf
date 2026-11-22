@@ -83,6 +83,16 @@ El usuario IAM de la aplicación (`transmontaje-syf-s3`) solo tiene permisos de
 objeto, no de configuración del bucket. La política debe aplicarla un usuario con
 permisos de administración de S3 desde la consola de AWS o IaC.
 
+### Estado
+
+Aplicada el 2026-11-22 sobre `transmontaje-syf-media`:
+
+- `BlockPublicPolicy=false` y `RestrictPublicBuckets=false` (los bloqueos de ACL
+  públicos siguen activos).
+- Política `PublicReadMediaPrefixes` con los cuatro prefijos de medios.
+- Verificado: PDF e imágenes devuelven `200`; `probe/*` y el listado del bucket
+  siguen devolviendo `403`.
+
 Alternativa recomendada para producción: CloudFront con OAC delante del bucket
 privado y `MEDIA_PUBLIC_URL=https://media.tudominio.com`. El código no cambia.
 
