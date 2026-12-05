@@ -6,12 +6,14 @@ use App\Models\PageImage;
 use App\Models\SiteContent;
 use App\Services\MediaStorage;
 use Illuminate\Support\Facades\Storage;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 class ContentManagementForm extends Component
 {
+    use AuthorizesAdmin;
     use WithFileUploads;
 
     public string $contact_email = '';

@@ -32,13 +32,10 @@ class AppServiceProvider extends ServiceProvider
             $view->with('siteFaviconUrl', $logoUrl);
         });
 
-        // 1. Detectar el host del túnel dinámicamente y forzar la URL base con HTTPS
-        if (request()->hasHeader('X-Forwarded-Host')) {
-            URL::forceRootUrl('https://'.request()->header('X-Forwarded-Host'));
-        }
-
-        // 2. Forzar esquemas de assets y paginación a HTTPS si viene de un túnel
-        if (request()->hasHeader('X-Forwarded-Proto') && request()->header('X-Forwarded-Proto') === 'https') {
+        // En produccion todos los enlaces y assets deben usar HTTPS.
+        // El host se resuelve con APP_URL + TrustProxies, no con cabeceras
+        // X-Forwarded-* sin validar (riesgo de host header injection).
+        if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
     }

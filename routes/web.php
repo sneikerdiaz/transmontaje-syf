@@ -3,7 +3,9 @@
 use App\Http\Controllers\AccountManagementController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\ContentManagementController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TransmontajeController;
 use App\Models\PageImage;
 use App\Models\PressNote;
@@ -66,6 +68,21 @@ Route::view('dashboard', 'dashboard')
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
+
+// SEO técnico
+Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
+// Páginas legales
+Route::get('aviso-legal', [LegalController::class, 'show'])
+    ->defaults('page', 'notice')
+    ->name('legal.notice');
+Route::get('privacidad', [LegalController::class, 'show'])
+    ->defaults('page', 'privacy')
+    ->name('legal.privacy');
+Route::get('politica-de-cookies', [LegalController::class, 'show'])
+    ->defaults('page', 'cookies')
+    ->name('legal.cookies');
 
 // ---- Páginas públicas de TRANSMONTAJE SYF, S.L. (look & feel del sitio) ----
 Route::get('empresa', [TransmontajeController::class, 'empresa'])->name('tsyf.empresa');
