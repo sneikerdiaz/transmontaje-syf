@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\JobApplication;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -18,9 +19,11 @@ class JobBoardTest extends TestCase
     {
         config([
             'job_board.enabled' => true,
+            'job_board.legal_review_approved' => true,
             'job_board.privacy_contact' => 'privacy@example.com',
             'job_board.retention_days' => 180,
         ]);
+        Cache::put(JobApplication::PURGE_HEARTBEAT, true, now()->addHours(2));
     }
 
     private function payload(): array
@@ -33,7 +36,7 @@ class JobBoardTest extends TestCase
             'speciality' => 'Electricidad',
             'area' => 'Terrassa',
             'availability' => 'ahora',
-            'consent' => '1',
+            'consent_autonomo' => '1',
         ];
     }
 
@@ -58,7 +61,7 @@ class JobBoardTest extends TestCase
         $this->assertSame('Electricidad', $application->speciality);
         $this->assertSame(now()->timestamp, $application->consented_at->timestamp);
         $this->assertSame(now()->addDays(180)->timestamp, $application->expires_at->timestamp);
-        $this->assertSame(JobApplication::NOTICE_VERSION, $application->notice_version);
+        $this->assertSame(JobApplication::NOTICE_VERSIONS['autonomo'], $application->notice_version);
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
     }
@@ -70,9 +73,9 @@ class JobBoardTest extends TestCase
         $this->post(route('tsyf.trabajo.store'), $this->payload())->assertStatus(503);
         $this->enable();
         $payload = $this->payload();
-        unset($payload['consent']);
-        $this->post(route('tsyf.trabajo.store'), $payload)->assertSessionHasErrors('consent');
-        $payload['consent'] = '1';
+        unset($payload['consent_autonomo']);
+        $this->post(route('tsyf.trabajo.store'), $payload)->assertSessionHasErrors('consent_autonomo');
+        $payload['consent_autonomo'] = '1';
         $payload['website'] = 'spam';
         $this->post(route('tsyf.trabajo.store'), $payload)->assertSessionHasErrors('website');
         $this->assertDatabaseCount('job_applications', 0);
@@ -88,13 +91,49 @@ class JobBoardTest extends TestCase
         $admin->assignRole(Role::firstOrCreate(['name' => 'Administrador', 'guard_name' => 'web']));
         $this->actingAs($admin)->get(route('admin.job-board.index'))->assertForbidden();
         $admin->givePermissionTo(Permission::firstOrCreate(['name' => 'gestionar bolsa de trabajo', 'guard_name' => 'web']));
-        $this->withoutVite()->actingAs($admin)->get(route('admin.job-board.index'))
+        $this->actingAs($admin)->get(route('admin.job-board.index'))->assertForbidden();
+        $hr = User::factory()->create();
+        $role = Role::firstOrCreate(['name' => 'RRHH', 'guard_name' => 'web']);
+        $role->givePermissionTo(Permission::findByName('gestionar bolsa de trabajo', 'web'));
+        $hr->assignRole($role);
+        $this->actingAs($hr)->get(route('admin.job-board.index'))->assertForbidden();
+        $hr->givePermissionTo(Permission::findByName('gestionar bolsa de trabajo', 'web'));
+        $this->withoutVite()->actingAs($hr)->get(route('admin.job-board.index'))
             ->assertOk()->assertSee('candidate@example.com')->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        $response = $this->get(route('admin.job-board.index'));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
         $this->delete(route('admin.job-board.destroy', $application))->assertSessionHasErrors('confirm_delete');
         $this->assertModelExists($application);
         $this->delete(route('admin.job-board.destroy', $application), ['confirm_delete' => '1'])
             ->assertRedirect(route('admin.job-board.index'));
         $this->assertModelMissing($application);
+    }
+
+    public function test_legal_review_scheduler_and_retention_gates(): void
+    {
+        $this->enable();
+        config(['job_board.legal_review_approved' => false]);
+        $this->post(route('tsyf.trabajo.store'), $this->payload())->assertStatus(503);
+        $this->enable();
+        Cache::forget(JobApplication::PURGE_HEARTBEAT);
+        $this->post(route('tsyf.trabajo.store'), $this->payload())->assertStatus(503);
+        $this->enable();
+        config(['job_board.retention_days' => 181]);
+        $this->post(route('tsyf.trabajo.store'), $this->payload())->assertStatus(503);
+    }
+
+    public function test_each_profile_requires_its_own_consent(): void
+    {
+        $this->enable();
+        $payload = $this->payload();
+        $payload['profile_type'] = 'profesional';
+        $this->post(route('tsyf.trabajo.store'), $payload)
+            ->assertSessionHasErrors(['consent_autonomo', 'consent_profesional']);
+        unset($payload['consent_autonomo']);
+        $payload['consent_profesional'] = '1';
+        $this->post(route('tsyf.trabajo.store'), $payload)->assertRedirect();
+        $this->assertSame(JobApplication::NOTICE_VERSIONS['profesional'], JobApplication::query()->sole()->notice_version);
     }
 
     public function test_registration_throttles_and_retention_command_purges_expired_only(): void
@@ -107,6 +146,7 @@ class JobBoardTest extends TestCase
         $first = JobApplication::query()->firstOrFail();
         $first->update(['expires_at' => now()->subMinute()]);
         $this->artisan('job-board:purge-expired')->assertSuccessful();
+        $this->assertTrue(Cache::has(JobApplication::PURGE_HEARTBEAT));
         $this->assertModelMissing($first);
         $this->assertDatabaseCount('job_applications', 2);
     }

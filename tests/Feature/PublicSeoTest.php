@@ -55,6 +55,8 @@ class PublicSeoTest extends TestCase
             ->assertSee('<meta name="robots" content="index,follow">', false)
             ->assertSee('<link rel="canonical" href="'.self::PUBLIC_URL.'/">', false)
             ->assertSee('application/ld+json')
+            ->assertSee('B72576085')
+            ->assertSee('TRANSMONTAJE.SYF, S.L.')
             ->assertDontSee('utm_source');
     }
 

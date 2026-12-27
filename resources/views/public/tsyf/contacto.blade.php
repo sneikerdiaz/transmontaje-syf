@@ -12,25 +12,6 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
-        @php
-            $siteContentData = \App\Models\SiteContent::defaults();
-
-            try {
-                if (\Illuminate\Support\Facades\Schema::hasTable('site_contents')) {
-                    $row = \App\Models\SiteContent::query()->first();
-                    if ($row) {
-                        $siteContentData = array_merge($siteContentData, $row->only(array_keys($siteContentData)));
-                    }
-                }
-            } catch (\Throwable $e) {
-                // silencioso
-            }
-
-            $contactEmail = trim((string) ($siteContentData['contact_email'] ?? ''));
-            $contactPhone = trim((string) ($siteContentData['contact_phone'] ?? ''));
-            $contactPhoneHref = $contactPhone !== '' ? preg_replace('/[^0-9+]/', '', $contactPhone) : '';
-        @endphp
-
         @include('partials.public.header', [
             'contactEmail' => $contactEmail,
             'contactPhone' => $contactPhone,
@@ -63,8 +44,8 @@
                                     <circle cx="12" cy="9.5" r="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                                 <div>
-                                    <p class="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-brand-smoke">Oficinas centrales</p>
-                                    <p class="mt-1 font-semibold text-brand-ink">Pol. Industrial Les Fonts &middot; 08227 Terrassa (Barcelona)</p>
+                                    <p class="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-brand-smoke">Domicilio social</p>
+                                    <p class="mt-1 font-semibold text-brand-ink">{{ config('contact.address') }}</p>
                                 </div>
                             </li>
                             @if ($contactEmail !== '')
@@ -103,8 +84,7 @@
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Para Administraciones</h2>
                         <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">
                             Para consultas sobre licitaciones y contratación pública, envíenos su expediente o
-                            referencia de la plataforma de contratación; nuestro departamento de estudios le
-                            responderá en menos de 48 horas laborables.
+                            referencia de la plataforma de contratación; nuestro departamento de estudios atenderá su consulta.
                         </p>
                         <div class="mt-6 space-y-3">
                             @if ($contactEmail !== '')
@@ -121,8 +101,7 @@
                     <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Proveedores y colaboradores</h2>
                         <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">
-                            Para participar como proveedor, subcontratista o empresa colaboradora, envíenos su
-                            documentación y las especialidades en las que desea trabajar.
+                            Para participar como proveedor, subcontratista o empresa colaboradora, indíquenos su especialidad y disponibilidad. No envíe documentación personal por este formulario.
                         </p>
                         <div class="mt-6 space-y-3">
                             @if ($contactEmail !== '')
@@ -151,8 +130,7 @@
                     <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Cómo llegar</h2>
                         <p class="mt-4 text-sm leading-relaxed text-brand-ink-soft">
-                            Nuestras oficinas se encuentran en el polígono industrial Les Fonts, a 5 minutos de la
-                            autopista C-58 y de la estación de FGC de Terrassa.
+                            Para visitas y reuniones, confirme previamente la ubicación y la cita con Administración.
                         </p>
                     </div>
                 </div>
@@ -164,13 +142,17 @@
                     @if (session('status'))
                         <div class="mb-6 rounded-xl border border-brand-green/40 bg-brand-green/10 px-4 py-3 text-sm font-semibold text-brand-green">{{ session('status') }}</div>
                     @endif
+                    @if (session('contact_failed'))
+                        <div role="alert" class="mb-6 rounded-xl border border-red-400 bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('contact_failed') }}</div>
+                    @endif
 
                     <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Formulario de contacto</h2>
                     <p class="mt-3 max-w-3xl text-sm leading-relaxed text-brand-ink-soft">
                         Indique la vía de contacto y su consulta; derivaremos su mensaje al departamento
-                        correspondiente (licitaciones, proveedores, RRHH, prensa o dirección).
+                        correspondiente (licitaciones, proveedores, prensa o dirección).
                     </p>
 
+                    @if ($contactFormEnabled)
                     <form method="POST" action="{{ route('tsyf.contacto.store') }}" class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
                         @csrf
                                     <div class="hidden" aria-hidden="true">
@@ -212,10 +194,18 @@
                             <textarea id="message" name="message" rows="5" required class="mt-1 w-full rounded-lg border-brand-stone bg-brand-mist px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:ring-brand-blue">{{ old('message') }}</textarea>
                             @error('message')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
+                        <div class="sm:col-span-2 rounded-lg border border-brand-stone bg-brand-paper p-4 text-sm text-brand-ink">
+                            <p><strong>Responsable:</strong> TRANSMONTAJE.SYF, S.L. <strong>Finalidad:</strong> tramitar y responder su consulta. <strong>Base jurídica:</strong> medidas precontractuales cuando proceda o interés legítimo de atender consultas y comunicaciones profesionales. No se utilizarán estos datos para publicidad. Consulte la <a class="underline" href="{{ route('legal.privacy') }}">política de privacidad</a> y cómo ejercer sus derechos en <a class="underline" href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>. No incluya información sensible ni documentos identificativos.</p>
+                            <label class="mt-3 flex items-start gap-2"><input type="checkbox" name="privacy_read" value="1" required @checked(old('privacy_read'))><span>He leído la información de privacidad.</span></label>
+                            @error('privacy_read')<p role="alert" class="text-red-700">{{ $message }}</p>@enderror
+                        </div>
                         <div class="sm:col-span-2">
                             <button type="submit" class="inline-flex items-center rounded-md bg-brand-accent px-8 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-brand-navy shadow-glow transition-all duration-300 hover:brightness-110">Enviar consulta</button>
                         </div>
                     </form>
+                    @else
+                        <p class="mt-4 text-sm">El formulario se encuentra temporalmente en preparación. Puede escribirnos directamente a <a class="underline" href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a> o llamarnos al <a class="underline" href="tel:{{ $contactPhoneHref }}">{{ $contactPhone }}</a>.</p>
+                    @endif
                 </div>
             </section>
         </main>

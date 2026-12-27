@@ -4,12 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\PressNote;
 use App\Models\Project;
-use App\Models\SiteContent;
 use App\Services\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -125,64 +124,38 @@ class TransmontajeController extends Controller
 
     public function contacto(): View
     {
-        $siteContent = SiteContent::defaults();
+        $contactEmail = (string) config('contact.recipient');
+        $contactPhone = (string) config('contact.phone');
+        $contactPhoneHref = preg_replace('/[^0-9+]/', '', $contactPhone);
+        $contactFormEnabled = $this->contactFormEnabled();
 
-        try {
-            if (Schema::hasTable('site_contents')) {
-                $row = SiteContent::query()->first();
+        return view('public.tsyf.contacto', compact('contactEmail', 'contactPhone', 'contactPhoneHref', 'contactFormEnabled'));
+    }
 
-                if ($row) {
-                    $siteContent = array_merge($siteContent, $row->only(array_keys($siteContent)));
-                }
-            }
-        } catch (\Throwable $e) {
-            // silencioso: fallback a defaults vacíos
-        }
-
-        $contactEmail = trim((string) ($siteContent['contact_email'] ?? ''));
-        $contactPhone = trim((string) ($siteContent['contact_phone'] ?? ''));
-        $contactPhoneHref = $contactPhone !== '' ? preg_replace('/[^0-9+]/', '', $contactPhone) : '';
-
-        return view('public.tsyf.contacto', compact('contactEmail', 'contactPhone', 'contactPhoneHref'));
+    private function contactFormEnabled(): bool
+    {
+        // Never allow logging, array transports or fallback-to-log with personal inquiries.
+        return config('contact.form_enabled') === true
+            && config('mail.default') === 'smtp'
+            && config('mail.mailers.smtp.transport') === 'smtp';
     }
 
     public function contactoStore(Request $request): RedirectResponse
     {
+        if (! $this->contactFormEnabled()) {
+            return redirect()->route('tsyf.contacto')->with('contact_failed', 'El formulario no está disponible. Puede contactar directamente por correo electrónico.');
+        }
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:255'],
-            'entity' => ['nullable', 'string', 'max:255'],
-            'area' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:254'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'entity' => ['nullable', 'string', 'max:160'],
+            'area' => ['required', 'in:Administración / licitación,Dirección facultativa / técnico,Proveedor o subcontratista,Colaborador,Solicitud empresarial,Prensa,Otro'],
             'message' => ['required', 'string', 'max:3000'],
             'website' => ['prohibited'],
+            'privacy_read' => ['accepted'],
         ]);
-
-        $this->sendContactEmail($validated);
-
-        return back()->with('status', 'Gracias por su mensaje. El departamento correspondiente le responderá en menos de 48 horas laborables.');
-    }
-
-    /**
-     * Envía la consulta al correo de contacto configurado.
-     * Con MAIL_MAILER=log se escribe en storage/logs/laravel.log y nunca rompe la página.
-     */
-    private function sendContactEmail(array $data): void
-    {
-        $to = '';
-
-        try {
-            if (Schema::hasTable('site_contents')) {
-                $row = SiteContent::query()->first();
-                $to = trim((string) ($row->contact_email ?? ''));
-            }
-        } catch (\Throwable $e) {
-            $to = '';
-        }
-
-        if ($to === '') {
-            $to = 'administracion@transmontajesyf.com';
-        }
 
         $labels = [
             'name' => 'Nombre y apellidos / entidad',
@@ -192,18 +165,23 @@ class TransmontajeController extends Controller
             'area' => 'Vía de contacto',
             'message' => 'Mensaje',
         ];
-
-        $body = collect($data)
-            ->filter(fn ($value, $key) => trim((string) $value) !== '')
-            ->map(fn ($value, $key) => ($labels[$key] ?? ucfirst(str_replace('_', ' ', (string) $key))).': '.$value)
+        $body = collect($labels)
+            ->filter(fn ($label, $key) => trim((string) ($validated[$key] ?? '')) !== '')
+            ->map(fn ($label, $key) => $label.': '.$validated[$key])
             ->implode("\n");
 
         try {
-            Mail::raw($body, function ($message) use ($to): void {
-                $message->to($to)->subject('Consulta web — TRANSMONTAJE SYF: contacto');
+            $sent = Mail::raw($body, function ($message): void {
+                $message->to(config('contact.recipient'))->subject('Consulta web — TRANSMONTAJE SYF: contacto');
             });
+            if ($sent !== null) {
+                return redirect()->route('tsyf.contacto')->with('status', 'Su consulta se ha enviado al servicio de correo. Gracias por contactar con Transmontaje.');
+            }
         } catch (\Throwable $e) {
-            report($e);
+            // Avoid recording the message, transport credentials or recipient data in application logs.
+            Log::warning('Transmontaje contact mail delivery failed.');
         }
+
+        return redirect()->route('tsyf.contacto')->with('contact_failed', 'No se ha podido enviar la consulta. Puede contactar directamente por correo electrónico.');
     }
 }

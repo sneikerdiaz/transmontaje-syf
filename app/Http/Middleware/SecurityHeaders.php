@@ -26,7 +26,9 @@ class SecurityHeaders
         // Keep the crawl resources available to bots, but prevent indexing of those resources.
         if (! $response->headers->has('X-Robots-Tag')
             && (! PublicSeo::indexable($request) || $response->getStatusCode() !== 200)) {
-            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+            $response->headers->set('X-Robots-Tag', $request->routeIs('admin.job-board.*')
+                ? 'noindex, nofollow, noarchive'
+                : 'noindex, nofollow');
         }
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');

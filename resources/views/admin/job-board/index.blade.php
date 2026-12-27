@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header"><h1 class="font-display text-3xl font-semibold">Bolsa de trabajo</h1></x-slot>
     <main class="mx-auto max-w-7xl space-y-6 px-6 py-10">
-        <p>Solicitudes vigentes. Usa los datos únicamente para valorar oportunidades de trabajo. No compartas ni exportes la lista. Eliminar una solicitud retira el registro activo.</p>
+        <p>Solicitudes vigentes. Usa cada perfil únicamente para su finalidad consentida: selección laboral o colaboración autónoma. No compartas ni exportes la lista. Eliminar una solicitud retira el registro activo.</p>
         @if (session('job_board_status'))<p role="status">{{ session('job_board_status') }}</p>@endif
         <div class="grid gap-5 md:grid-cols-2">
             @forelse($applications as $application)
@@ -10,7 +10,7 @@
                     <dl class="mt-3 space-y-2 break-words text-sm">
                         <div><dt class="font-bold">Correo</dt><dd>{{ $application->email }}</dd></div>
                         @if ($application->phone)<div><dt class="font-bold">Teléfono</dt><dd>{{ $application->phone }}</dd></div>@endif
-                        <div><dt class="font-bold">Perfil</dt><dd>{{ $application->profile_type === 'autonomo' ? 'Autónomo/a' : 'Profesional / empleo' }}</dd></div>
+                        <div><dt class="font-bold">Perfil</dt><dd>{{ $application->profile_type === 'autonomo' ? 'Directorio de autónomos/as' : 'Bolsa de empleo' }}</dd></div>
                         <div><dt class="font-bold">Especialidad</dt><dd>{{ $application->speciality }}</dd></div>
                         <div><dt class="font-bold">Zona</dt><dd>{{ $application->area }}</dd></div>
                         <div><dt class="font-bold">Disponibilidad</dt><dd>{{ ['ahora'=>'Inmediata','2_semanas'=>'En dos semanas','1_mes'=>'En un mes','consultar'=>'A convenir'][$application->availability] ?? 'Consultar' }}</dd></div>

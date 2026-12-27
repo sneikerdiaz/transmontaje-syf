@@ -3,8 +3,8 @@
 use App\Http\Controllers\AccountManagementController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\ContentManagementController;
-use App\Http\Controllers\LegalController;
 use App\Http\Controllers\JobApplicationController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TransmontajeController;
@@ -104,11 +104,13 @@ Route::get('contacto', [TransmontajeController::class, 'contacto'])->name('tsyf.
 Route::post('contacto', [TransmontajeController::class, 'contactoStore'])->middleware('throttle:5,1')
     ->name('tsyf.contacto.store');
 
+// Acceso separado de la administración editorial: rol Gerencia/RRHH + permiso directo.
+Route::middleware(['auth', 'verified', 'role:Gerencia|RRHH', 'permission:gestionar bolsa de trabajo'])->group(function () {
+    Route::get('admin/bolsa-de-trabajo', [JobApplicationController::class, 'index'])->name('admin.job-board.index');
+    Route::delete('admin/bolsa-de-trabajo/{application}', [JobApplicationController::class, 'destroy'])->name('admin.job-board.destroy');
+});
+
 Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(function () {
-    Route::middleware('permission:gestionar bolsa de trabajo')->group(function () {
-        Route::get('admin/bolsa-de-trabajo', [JobApplicationController::class, 'index'])->name('admin.job-board.index');
-        Route::delete('admin/bolsa-de-trabajo/{application}', [JobApplicationController::class, 'destroy'])->name('admin.job-board.destroy');
-    });
     Route::get('content-management', [ContentManagementController::class, 'edit'])
         ->name('content-management.edit');
 

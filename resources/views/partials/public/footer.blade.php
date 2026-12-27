@@ -2,27 +2,10 @@
     $isHome = $isHome ?? false;
     $topHref = $isHome ? '#top' : route('home').'#top';
 
-    // Auto-suficiencia: si la vista huésped no pasó los datos de contacto,
-    // se leen del contenido del sitio (siempre que la tabla exista).
-    if (!isset($contactEmail, $contactPhone, $contactPhoneHref)) {
-        $siteContentData = \App\Models\SiteContent::defaults();
-
-        try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('site_contents')) {
-                $row = \App\Models\SiteContent::query()->first();
-
-                if ($row) {
-                    $siteContentData = array_merge($siteContentData, $row->only(array_keys($siteContentData)));
-                }
-            }
-        } catch (\Throwable $e) {
-            // silencioso: fallback a defaults vacíos
-        }
-
-        $contactEmail = trim((string) ($siteContentData['contact_email'] ?? ''));
-        $contactPhone = trim((string) ($siteContentData['contact_phone'] ?? ''));
-        $contactPhoneHref = $contactPhone !== '' ? preg_replace('/[^0-9+]/', '', $contactPhone) : '';
-    }
+    // Corporate contact details verified against company documents.
+    $contactEmail = (string) config('contact.recipient');
+    $contactPhone = (string) config('contact.phone');
+    $contactPhoneHref = preg_replace('/[^0-9+]/', '', $contactPhone);
 @endphp
 
 <footer class="tmj-footer">
@@ -31,7 +14,7 @@
             <a class="tmj-footer-logo" href="{{ route('home') }}"><img src="{{ asset('logos/transmontaje.png') }}" alt="Transmontaje SYF" width="154" height="84"></a>
             <h2>Construimos para lo público.</h2>
             <p>Construcción, rehabilitación, urbanización y equipamientos. Coordinamos cada proyecto desde la planificación hasta la entrega.</p>
-            <p>Pol. Industrial Les Fonts · 08227 Terrassa (Barcelona)</p>
+            <p>Domicilio social: {{ config('contact.address') }}</p>
             @if ($contactEmail !== '')<a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>@endif
             @if ($contactPhone !== '' && $contactPhoneHref !== '')<a href="tel:{{ $contactPhoneHref }}">{{ $contactPhone }}</a>@endif
         </section>

@@ -218,7 +218,13 @@ class PressNoteDocumentTest extends TestCase
             'filesystems.disks.s3.bucket' => 'test-bucket',
             'filesystems.disks.s3.region' => 'us-east-1',
             'filesystems.disks.s3.url' => null,
+            'filesystems.disks.s3.key' => 'testing',
+            'filesystems.disks.s3.secret' => 'testing',
         ]);
+
+        // El disco s3 está simulado en Tests\TestCase; para comprobar la URL
+        // nativa se resuelve el adaptador real solo para generarla (sin red).
+        Storage::forgetDisk('s3');
 
         $url = (new PressNote(['document_path' => 'press-notes/nota.pdf']))->documentUrl();
 

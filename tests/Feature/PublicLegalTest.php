@@ -31,6 +31,38 @@ class PublicLegalTest extends TestCase
             ->assertSee(route('legal.cookies'), false);
     }
 
+    public function test_documented_company_details_are_visible_in_legal_notice(): void
+    {
+        $this->get('/aviso-legal')->assertOk()
+            ->assertSee('TRANSMONTAJE.SYF, S.L.')
+            ->assertSee('B72576085')
+            ->assertSee('Carrer Mossèn Josep Pons, 1, 2.º, oficina 14')
+            ->assertSee('08228 Terrassa')
+            ->assertSee('tomo 48480, folio 124, hoja 585348')
+            ->assertSee('administracion@grupotransmontaje.com')
+            ->assertSee('tel:+34643670478', false)
+            ->assertDontSee('{tax_id}');
+    }
+
+    public function test_privacy_discloses_distinct_job_board_purposes_even_after_registration_is_paused(): void
+    {
+        config(['job_board.enabled' => false]);
+        $this->get('/privacidad')->assertOk()
+            ->assertSee('Si está habilitada la bolsa')
+            ->assertSee('Bolsa de trabajo y colaboración profesional');
+
+        config([
+            'job_board.enabled' => true,
+            'job_board.privacy_contact' => 'administracion@grupotransmontaje.com',
+            'job_board.retention_days' => 180,
+        ]);
+        $this->get('/privacidad')->assertOk()
+            ->assertSee('Profesionales que buscan empleo')
+            ->assertSee('Autónomos y colaboradores')
+            ->assertSee('180 días')
+            ->assertDontSee('{job_board_email}');
+    }
+
     public function test_staging_noindex_and_robots(): void
     {
         config(['seo.noindex' => true]);
