@@ -14,7 +14,7 @@
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @include('partials.public.header', ['isHome' => false])
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20">
             <section class="relative overflow-hidden bg-brand-navy py-20">
                 <div class="absolute inset-0 bg-brand-accent/15"></div>
                 <div class="absolute inset-0 bg-obra-stripes opacity-50"></div>
@@ -22,16 +22,14 @@
                     <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent">Notas de prensa</p>
                     <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Nuestras obras en los medios</h1>
                     <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-concrete-light md:text-base">
-                        Noticias publicadas por diarios regionales y locales sobre nuestras obras de construcción de
-                        escuelas, depuradoras, carreteras y hospitales. Cada nota enlaza al medio original o adjunta la
-                        reseña en PDF, y permite acceder a la ficha técnica del proyecto en esta web.
+                        Publicaciones de medios locales, administraciones y registros públicos vinculadas a nuestros proyectos. Consulta la fuente original o el documento de cada referencia disponible.
                     </p>
                 </div>
             </section>
 
             <section class="mx-auto w-full max-w-7xl px-6 py-16 lg:px-8">
                 @forelse ($notes as $note)
-                    <article class="mb-6 grid gap-6 rounded-2xl border border-brand-stone bg-white p-6 shadow-panel transition-all duration-300 hover:-translate-y-0.5 hover:shadow-float md:grid-cols-[1fr_auto] md:p-8">
+                    <article class="tmj-press-list-item mb-6 grid gap-6 border border-brand-stone bg-white p-6 md:grid-cols-[1fr_auto] md:p-8">
                         <div class="space-y-3">
                             <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
                                 {{ $note->media_name }}

@@ -24,7 +24,7 @@ function initPublicUi() {
 
 	if (header) {
 		const syncHeaderState = () => {
-			// El header es azul marino (bg-brand-navy/95) siempre: nunca se vuelve blanco.
+			// El encabezado público mantiene el contraste; solo cambia su sombra al desplazar.
 			header.classList.toggle('shadow-sm', window.scrollY > 8);
 		};
 
@@ -81,7 +81,7 @@ function initPublicUi() {
 			});
 
 			window.addEventListener('resize', () => {
-				if (window.matchMedia('(min-width: 1024px)').matches) {
+				if (window.matchMedia('(min-width: 1091px)').matches) {
 					closeMenu();
 				}
 			});
@@ -149,12 +149,15 @@ function initPublicUi() {
 	};
 
 	if (modal && modalImage) {
+		let galleryTrigger = null;
 		const closeModal = () => {
 			modal.hidden = true;
 			modal.classList.add('hidden');
 			modalImage.src = '';
 			modalImage.alt = '';
 			updateScrollLock();
+			galleryTrigger?.focus();
+			galleryTrigger = null;
 		};
 
 		document.querySelectorAll('[data-ptm-gallery-open]').forEach((trigger) => {
@@ -166,11 +169,13 @@ function initPublicUi() {
 					return;
 				}
 
+				galleryTrigger = trigger;
 				modalImage.src = imageSrc;
 				modalImage.alt = imageAlt;
 				modal.hidden = false;
 				modal.classList.remove('hidden');
 				updateScrollLock();
+				modal.querySelector('[data-ptm-gallery-close]')?.focus();
 			});
 		});
 

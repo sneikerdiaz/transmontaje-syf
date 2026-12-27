@@ -33,7 +33,7 @@
             );
         @endphp
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20">
             <section class="relative overflow-hidden bg-brand-navy py-20">
                 <div class="absolute inset-0 bg-brand-blue/20"></div>
                 <div class="absolute inset-0 bg-obra-grid opacity-30"></div>

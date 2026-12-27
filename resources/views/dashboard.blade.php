@@ -19,6 +19,11 @@
                     </div>
                 </div>
             </section>
+            @hasanyrole('Administrador|admin')
+                @can('gestionar bolsa de trabajo')
+                    <a href="{{ route('admin.job-board.index') }}" class="inline-flex rounded-lg bg-brand-blue px-6 py-3 font-semibold text-white">Bolsa de trabajo</a>
+                @endcan
+            @endhasanyrole
         </div>
     </div>
 </x-app-layout>

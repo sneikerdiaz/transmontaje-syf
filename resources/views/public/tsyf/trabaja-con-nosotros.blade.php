@@ -14,7 +14,7 @@
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @include('partials.public.header', ['isHome' => false])
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20">
             <section class="relative overflow-hidden bg-brand-navy py-20">
                 <div class="absolute inset-0 bg-brand-green/25"></div>
                 <div class="absolute inset-0 bg-obra-diagonal opacity-40"></div>
@@ -67,6 +67,7 @@
                         <a href="{{ route('tsyf.contacto') }}" class="inline-flex items-center rounded-md bg-brand-blue px-7 py-3 text-sm font-bold uppercase tracking-[0.16em] text-white transition-all duration-300 hover:brightness-110">Alta como proveedor</a>
                     </div>
                 </div>
+                @include('public.tsyf.job-board')
             </section>
         </main>
 

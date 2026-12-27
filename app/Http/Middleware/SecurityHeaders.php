@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PublicSeo;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,6 +21,13 @@ class SecurityHeaders
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        // Never allow indexing of admin, authentication, internal endpoints or staging.
+        // Keep the crawl resources available to bots, but prevent indexing of those resources.
+        if (! $response->headers->has('X-Robots-Tag')
+            && (! PublicSeo::indexable($request) || $response->getStatusCode() !== 200)) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');

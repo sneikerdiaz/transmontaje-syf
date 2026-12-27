@@ -25,84 +25,45 @@
     }
 @endphp
 
-<footer class="border-t border-brand-royal/60 bg-brand-navy text-white">
-    <div class="mx-auto grid w-full max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <section class="space-y-6">
-            <div class="flex items-center gap-3">
-                <img
-                    src="{{ $siteLogoUrl ?? asset('logos/transmontaje.png') }}"
-                    alt="Logo TRANSMONTAJE SYF"
-                    class="h-12 w-12 rounded-lg border border-brand-sky/50 bg-white p-1.5 object-contain"
-                    onerror="this.onerror=null;this.src='{{ asset('logos/transmontaje.png') }}';"
-                >
-                <div>
-                    <p class="font-display text-3xl font-semibold uppercase leading-none tracking-tight text-white">TMJ SYF</p>
-                    <p class="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-brand-concrete-light">Construimos para lo público</p>
-                </div>
-            </div>
-
-            <p class="max-w-xl text-sm leading-relaxed text-brand-smoke">
-                Constructora especializada en obra pública al servicio de Administraciones, organismos y
-                direcciones facultativas. Ejecutamos colegios, depuradoras, carreteras, hospitales y
-                equipamientos con plena sujeción a los pliegos de contratación pública.
-            </p>
-
-            <ul class="space-y-2 text-sm text-brand-smoke">
-                <li class="flex items-start gap-2">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-brand-sky">
-                        <path d="M12 21C12 21 19 14.7 19 9.5C19 5.6 15.9 3 12 3C8.1 3 5 5.6 5 9.5C5 14.7 12 21 12 21Z" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="12" cy="9.5" r="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Pol. Industrial Les Fonts · 08227 Terrassa (Barcelona)</span>
-                </li>
-                @if ($contactEmail !== '')
-                    <li class="flex items-center gap-2">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-sky">
-                            <path d="M4 4H20C20.6 4 21 4.4 21 5V19C21 19.6 20.6 20 20 20H4C3.4 20 3 19.6 3 19V5C3 4.4 3.4 4 4 4Z M3 7L12 13L21 7" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <a href="mailto:{{ $contactEmail }}" class="transition-colors duration-300 hover:text-white">{{ $contactEmail }}</a>
-                    </li>
-                @endif
-                @if ($contactPhone !== '' && $contactPhoneHref !== '')
-                    <li class="flex items-center gap-2">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-sky">
-                            <path d="M4 4H9L11 9L8.5 10.5C9.9 13.2 10.8 14.1 13.5 15.5L15 13L20 15V20C20 20.6 19.6 21 19 21C10.2 20.7 3.3 13.8 3 5C3 4.4 3.4 4 4 4Z" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <a href="tel:{{ $contactPhoneHref }}" class="transition-colors duration-300 hover:text-white">{{ $contactPhone }}</a>
-                    </li>
-                @endif
-            </ul>
+<footer class="tmj-footer">
+    <div class="tmj-shell tmj-footer-grid">
+        <section>
+            <a class="tmj-footer-logo" href="{{ route('home') }}"><img src="{{ asset('logos/transmontaje.png') }}" alt="Transmontaje SYF" width="154" height="84"></a>
+            <h2>Construimos para lo público.</h2>
+            <p>Construcción, rehabilitación, urbanización y equipamientos. Coordinamos cada proyecto desde la planificación hasta la entrega.</p>
+            <p>Pol. Industrial Les Fonts · 08227 Terrassa (Barcelona)</p>
+            @if ($contactEmail !== '')<a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>@endif
+            @if ($contactPhone !== '' && $contactPhoneHref !== '')<a href="tel:{{ $contactPhoneHref }}">{{ $contactPhone }}</a>@endif
         </section>
-
-        <nav class="space-y-6" aria-label="Navegacion secundaria">
-            <h2 class="font-display text-3xl font-semibold uppercase tracking-tight text-white">Sitio</h2>
-            <div class="grid gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand-smoke sm:grid-cols-2">
-                <a href="{{ route('tsyf.empresa') }}" class="transition-colors duration-300 hover:text-white">Empresa</a>
-                <a href="{{ route('tsyf.obra-publica') }}" class="transition-colors duration-300 hover:text-white">Obra pública</a>
-                <a href="{{ route('tsyf.areas') }}" class="transition-colors duration-300 hover:text-white">Áreas de actuación</a>
-                <a href="{{ route('tsyf.proyectos') }}" class="transition-colors duration-300 hover:text-white">Proyectos</a>
-                <a href="{{ route('tsyf.notas-prensa') }}" class="transition-colors duration-300 hover:text-white">Notas de prensa</a>
-                <a href="{{ route('tsyf.capacidad') }}" class="transition-colors duration-300 hover:text-white">Capacidad técnica</a>
-                <a href="{{ route('tsyf.calidad') }}" class="transition-colors duration-300 hover:text-white">Calidad y medio ambiente</a>
-                <a href="{{ route('tsyf.obra-privada') }}" class="transition-colors duration-300 hover:text-white">Obra privada</a>
-                <a href="{{ route('tsyf.trabajo') }}" class="transition-colors duration-300 hover:text-white">Trabaja con nosotros</a>
-                <a href="{{ route('tsyf.contacto') }}" class="transition-colors duration-300 hover:text-white">Contacto</a>
-            </div>
+        <nav aria-label="Construcción">
+            <h3>Construcción</h3>
+            <a href="{{ route('tsyf.obra-publica') }}">Obra pública</a>
+            <a href="{{ route('tsyf.obra-privada') }}">Obra privada</a>
+            <a href="{{ route('tsyf.areas') }}">Áreas de actuación</a>
+            <a href="{{ route('tsyf.proyectos') }}">Proyectos</a>
+            <a href="{{ route('tsyf.capacidad') }}">Capacidad técnica</a>
+        </nav>
+        <nav aria-label="Empresa">
+            <h3>Empresa</h3>
+            <a href="{{ route('tsyf.empresa') }}">Quiénes somos</a>
+            <a href="{{ route('tsyf.calidad') }}">Calidad y medio ambiente</a>
+            <a href="{{ route('tsyf.notas-prensa') }}">Medios</a>
+            <a href="{{ route('tsyf.trabajo') }}">Trabaja con nosotros</a>
+            <a href="{{ route('tsyf.contacto') }}">Contacto</a>
+            @auth
+                <a href="{{ route('dashboard') }}">Panel privado</a>
+            @else
+                <a href="{{ route('login') }}">Acceso al panel</a>
+            @endauth
         </nav>
     </div>
-
-    <div class="border-t border-white/15">
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-6 py-5 text-xs text-brand-smoke sm:flex-row sm:items-center sm:justify-between lg:px-8">
-            <p>
-                Copyright &copy; {{ now()->year }} TRANSMONTAJE SYF, S.L. Todos los derechos reservados.
-                <span class="mx-2 text-brand-smoke/60">&middot;</span>
-                <a href="{{ route('legal.notice') }}" class="transition-colors duration-300 hover:text-white">Aviso legal</a>
-                <span class="mx-1 text-brand-smoke/60">&middot;</span>
-                <a href="{{ route('legal.privacy') }}" class="transition-colors duration-300 hover:text-white">Privacidad</a>
-                <span class="mx-1 text-brand-smoke/60">&middot;</span>
-                <a href="{{ route('legal.cookies') }}" class="transition-colors duration-300 hover:text-white">Cookies</a>
-            </p>
-            <a href="{{ $topHref }}" class="font-semibold uppercase tracking-[0.16em] text-brand-smoke transition-colors duration-300 hover:text-white">Volver arriba &#8593;</a>
+    <div class="tmj-shell tmj-footer-bottom">
+        <span>© {{ now()->year }} TRANSMONTAJE SYF, S.L.</span>
+        <div>
+            <a href="{{ route('legal.notice') }}">Aviso legal</a>
+            <a href="{{ route('legal.privacy') }}">Privacidad</a>
+            <a href="{{ route('legal.cookies') }}">Cookies</a>
         </div>
+        <a href="{{ $topHref }}">Volver arriba ↑</a>
     </div>
 </footer>

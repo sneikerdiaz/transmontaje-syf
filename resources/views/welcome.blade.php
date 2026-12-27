@@ -1,262 +1,142 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logos/transmontaje.png') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ $siteFaviconUrl ?? asset('logos/transmontaje.png') }}">
+    <title>Transmontaje SYF | Construcción y obra pública en Cataluña</title>
+    @include('partials.public.seo', ['seoTitle' => 'Transmontaje SYF | Construcción y obra pública en Cataluña', 'description' => 'Constructora en Terrassa especializada en obra pública, rehabilitación, obra civil, urbanización y equipamientos. Conoce nuestros proyectos y capacidad técnica.'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body id="top" data-ptm-public class="tmj-public-home">
+@php
+    $contactEmail = trim((string) ($siteContent['contact_email'] ?? ''));
+    $contactPhone = trim((string) ($siteContent['contact_phone'] ?? ''));
+    $contactPhoneHref = $contactPhone !== '' ? preg_replace('/[^0-9+]/', '', $contactPhone) : '';
+    $customHero = trim((string) ($pageImages['hero'] ?? ''));
+    $heroProject = $projects->first(fn ($project) => $project->cover_url !== '' && !str_contains($project->cover_url, 'dummyimage.com'));
+    $heroImage = $customHero !== '' && !str_contains($customHero, 'images.unsplash.com') ? $customHero : ($heroProject?->cover_url ?? '');
+    $heroCaption = $customHero !== '' && !str_contains($customHero, 'images.unsplash.com') ? null : $heroProject;
+    $services = [
+        ['01', 'Obra civil e infraestructuras', 'Pavimentación, vialidad, urbanización y servicios que conectan el territorio.', 'tsyf.obra-publica'],
+        ['02', 'Rehabilitación y edificación', 'Intervenciones en edificios existentes, cubiertas, fachadas e instalaciones.', 'tsyf.areas'],
+        ['03', 'Equipamientos y espacios públicos', 'Espacios municipales, culturales, deportivos y entornos accesibles.', 'tsyf.areas'],
+    ];
+@endphp
+@include('partials.public.header', ['contactEmail' => $contactEmail, 'contactPhone' => $contactPhone, 'contactPhoneHref' => $contactPhoneHref, 'isHome' => true])
 
-        <title>TRANSMONTAJE SYF, S.L. | Construimos para lo público</title>
-        @include('partials.public.seo', ['description' => "Constructora especializada en obra pública para Administraciones, organismos y direcciones facultativas. Colegios, depuradoras, carreteras, hospitales y equipamientos públicos."])
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<main id="contenido" tabindex="-1">
+    <section class="tmj-hero">
+        @if($heroImage !== '')
+            <img class="tmj-hero-media" src="{{ $heroImage }}" alt="" fetchpriority="high" decoding="async">
+        @endif
+        <div class="tmj-hero-overlay"></div>
+        <div class="tmj-shell tmj-hero-inner">
+            <p class="tmj-eyebrow tmj-hero-eyebrow"><span></span> CONSTRUCCIÓN · OBRA PÚBLICA</p>
+            <h1>Construimos<br>para <em>lo público.</em></h1>
+            <p class="tmj-hero-copy">Transformamos infraestructuras y espacios para las personas. Desde Terrassa, ejecutamos proyectos con planificación, rigor técnico y compromiso con cada obra.</p>
+            <div class="tmj-actions">
+                <a class="tmj-button tmj-button-primary" href="{{ route('tsyf.proyectos') }}">Explorar proyectos <span aria-hidden="true">↗</span></a>
+                <a class="tmj-button tmj-button-light" href="{{ route('tsyf.contacto') }}">Hablar con nosotros <span aria-hidden="true">→</span></a>
+            </div>
+            @if($heroCaption)
+                <a class="tmj-hero-caption" href="{{ route('tsyf.proyecto', $heroCaption) }}"><span>Proyecto</span>{{ $heroCaption->name }} · {{ $heroCaption->municipality }} ↗</a>
+            @endif
+        </div>
+        <a class="tmj-hero-scroll" href="#proyectos" aria-label="Ver proyectos">↓</a>
+    </section>
+    <div class="tmj-proof-strip">
+        <div class="tmj-shell">
+            <span>TRANSMONTAJE SYF, S.L.</span>
+            <span>OBRA CIVIL <i></i> EDIFICACIÓN <i></i> URBANIZACIÓN</span>
+            <span>TERRASSA · BARCELONA</span>
+        </div>
+    </div>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
-        @php
-            $contactEmail = trim((string) ($siteContent['contact_email'] ?? ''));
-            $contactPhone = trim((string) ($siteContent['contact_phone'] ?? ''));
-            $contactPhoneHref = $contactPhone !== '' ? preg_replace('/[^0-9+]/', '', $contactPhone) : '';
-
-            $heroImageUrl = (string) ($pageImages['hero'] ?? 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80');
-
-            $areas = [
-                ['t' => 'Rehabilitación y reforma', 'd' => 'Edificios públicos y adecuaciones integrales', 'i' => 'building'],
-                ['t' => 'Obra civil', 'd' => 'Carreteras, variantes y reposición de servicios', 'i' => 'road'],
-                ['t' => 'Urbanización y espacios públicos', 'd' => 'Paseos, parques y movilidad sostenible', 'i' => 'urban'],
-                ['t' => 'Accesibilidad', 'd' => 'Supresión de barreras e itinerarios adaptados', 'i' => 'access'],
-            ];
-        @endphp
-
-        @include('partials.public.header', [
-            'contactEmail' => $contactEmail,
-            'contactPhone' => $contactPhone,
-            'contactPhoneHref' => $contactPhoneHref,
-            'isHome' => true,
-        ])
-
-        <main class="overflow-hidden bg-brand-paper">
-            {{-- HERO --}}
-            <section class="relative isolate overflow-hidden bg-brand-navy">
-                <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('{{ $heroImageUrl }}');"></div>
-                <div class="absolute inset-0 bg-brand-navy/85"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_16%_22%,rgba(31,95,168,0.45),transparent_45%),radial-gradient(circle_at_85%_18%,rgba(201,134,45,0.22),transparent_38%)]"></div>
-                <div class="absolute inset-0 bg-obra-grid opacity-40"></div>
-                <div class="absolute bottom-0 left-0 h-40 w-full bg-gradient-to-t from-brand-navy to-transparent"></div>
-
-                <div class="relative z-10 mx-auto flex w-full max-w-7xl items-center px-6 py-24 lg:px-8 lg:py-32">
-                    <div class="max-w-4xl space-y-8">
-                        <p class="inline-flex items-center gap-2 rounded-md border border-brand-sky/40 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.24em] text-brand-sky">
-                            TRANSMONTAJE SYF, S.L. &middot; Constructora de obra pública
-                        </p>
-                        <h1 class="font-display text-5xl font-bold uppercase leading-[1.02] tracking-tight text-white md:text-7xl">
-                            Construimos <span class="text-brand-accent">para lo público</span>
-                        </h1>
-                        <p class="max-w-3xl text-base leading-relaxed text-brand-concrete-light md:text-lg">
-                            Constructora especializada exclusivamente en obra pública dirigida a
-                            Administraciones, organismos y direcciones facultativas. Ejecutamos colegios,
-                            depuradoras, carreteras, hospitales y equipamientos cumpliendo cada pliego con rigor técnico.
-                        </p>
-
-                        <div class="flex flex-wrap items-center gap-4">
-                            <a href="{{ route('tsyf.proyectos') }}" class="inline-flex items-center rounded-md bg-brand-accent px-7 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-brand-navy shadow-glow transition-all duration-300 hover:brightness-110">
-                                Ver proyectos
-                            </a>
-                            <a href="{{ route('tsyf.obra-publica') }}" class="inline-flex items-center rounded-md border border-brand-sky/50 bg-white/5 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-white transition-all duration-300 hover:bg-white/10">
-                                ¿Qué hacemos?
-                            </a>
-                            <a href="{{ route('tsyf.contacto') }}" class="inline-flex items-center rounded-md border border-white/25 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-brand-sky transition-all duration-300 hover:border-brand-accent hover:text-white">
-                                Contactar
-                            </a>
-                        </div>
-                    </div>
+    <section class="tmj-section tmj-shell" id="proyectos">
+        <div class="tmj-section-head">
+            <div>
+                <p class="tmj-eyebrow"><span></span> NUESTROS PROYECTOS</p>
+                <h2>Obras que dejan huella.</h2>
+                <p>Una selección de actuaciones en curso, adjudicadas y finalizadas. Consulta las fichas y las galerías reales de cada proyecto.</p>
+            </div>
+            <a class="tmj-text-link" href="{{ route('tsyf.proyectos') }}">Ver todos los proyectos <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="tmj-project-grid">
+            @forelse($projects as $project)
+                @include('partials.public.project-card', ['project' => $project])
+            @empty
+                <p class="tmj-empty">Nuestra selección de proyectos se está actualizando.</p>
+            @endforelse
+        </div>
+    </section>
+    <section class="tmj-dark-section">
+        <div class="tmj-shell tmj-section">
+            <div class="tmj-section-head">
+                <div>
+                    <p class="tmj-eyebrow"><span></span> QUÉ HACEMOS</p>
+                    <h2>Capacidad técnica.<br>Soluciones integrales.</h2>
                 </div>
-            </section>
-
-            {{-- EMPRESA / MISIÓN --}}
-            <section class="py-20">
-                <div class="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-2 lg:px-8">
-                    <div class="space-y-6">
-                        <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue">Empresa</p>
-                        <h2 class="font-display text-4xl font-bold uppercase leading-tight tracking-tight text-brand-navy md:text-5xl">
-                            Un único objetivo: la obra pública
-                        </h2>
-                        <div class="space-y-4 text-sm leading-relaxed text-brand-ink-soft">
-                            <p>
-                                Ejecutar obra pública de calidad, en plazo y con plena sujeción a los pliegos de
-                                contratación, poniendo el rigor constructivo al servicio de las Administraciones y de
-                                los ciudadanos que disfrutan de sus equipamientos.
-                            </p>
-                            <p>
-                                TRANSMONTAJE SYF, S.L. coordina íntegramente sus obras, desde la planificación inicial
-                                hasta la ejecución, el control y la entrega, como constructora especializada
-                                exclusivamente en proyectos para Administraciones Públicas.
-                            </p>
-                        </div>
-                        <a href="{{ route('tsyf.empresa') }}" class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">Conocer la empresa <span aria-hidden="true">&#8594;</span></a>
-                    </div>
-
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        @foreach ([
-                            ['k' => 'L.O.U.', 't' => 'Licenciados en Obra de Urbanización', 'd' => 'Organización técnica y medios propios para la ejecución directa de obra pública.'],
-                            ['k' => 'C.T.A.', 't' => 'Contratista acreditado', 'd' => 'Clasificación exigida en todas las especialidades de contratación pública.'],
-                            ['k' => 'I+D+i', 't' => 'Innovación en construcción', 'd' => 'Sistemas constructivos industrializados y BIM en nuestras obras.'],
-                            ['k' => 'A+', 't' => 'Eficiencia energética', 'd' => 'Edificios de consumo casi nulo (nZEB) y materiales sostenibles.'],
-                        ] as $item)
-                            <article class="rounded-2xl border border-brand-stone bg-white p-6 shadow-panel transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-float">
-                                <p class="font-display text-3xl font-bold uppercase text-brand-accent">{{ $item['k'] }}</p>
-                                <h3 class="mt-3 font-display text-lg font-bold uppercase text-brand-navy">{{ $item['t'] }}</h3>
-                                <p class="mt-2 text-sm leading-relaxed text-brand-ink-soft">{{ $item['d'] }}</p>
-                            </article>
-                        @endforeach
-                    </div>
-                </div>
-            </section>
-
-            {{-- ÁREAS DE ACTUACIÓN --}}
-            <section class="relative overflow-hidden py-20">
-                <div class="absolute inset-0 bg-brand-navy"></div>
-                <div class="absolute inset-0 bg-obra-diagonal opacity-40"></div>
-                <div class="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-8">
-                    <div class="flex flex-wrap items-end justify-between gap-4">
-                        <div class="max-w-3xl">
-                            <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent">Áreas de actuación</p>
-                            <h2 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-5xl">Obra pública para cada necesidad</h2>
-                        </div>
-                        <a href="{{ route('tsyf.areas') }}" class="inline-flex items-center rounded-md border border-brand-sky/50 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-sky transition-all duration-300 hover:bg-white/10 hover:text-white">Todas las áreas</a>
-                    </div>
-
-                    <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                        @foreach ($areas as $area)
-                            <article class="group rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent/50 hover:bg-white/10">
-                                <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand-blue/20 text-brand-sky">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" class="h-5 w-5">
-                                        @if ($area['i'] === 'building')
-                                            <path d="M3 21H21M6 21V5L12 3V21M18 21V9H12M6 21H12" stroke-linecap="round" stroke-linejoin="round"/>
-                                        @elseif ($area['i'] === 'road')
-                                            <path d="M3 21H21M5 21V10L12 5L19 10V21M8 21V15H16V21" stroke-linecap="round" stroke-linejoin="round"/>
-                                        @elseif ($area['i'] === 'urban')
-                                            <path d="M3 21H21M5 21V10L12 5L19 10V21M9 21V15H15V21" stroke-linecap="round" stroke-linejoin="round"/>
-                                        @elseif ($area['i'] === 'access')
-                                            <path d="M3 21H21M4 14H9V21M5 17H20M8 3L6 5M14 8H16V16M16 8L14 10M16 8L18 10" stroke-linecap="round" stroke-linejoin="round"/>
-                                        @else
-                                            <path d="M3 21H21M5 21V10L12 5L19 10V21M9 21V15H15V21" stroke-linecap="round" stroke-linejoin="round"/>
-                                        @endif
-                                    </svg>
-                                </div>
-                                <h3 class="font-display text-lg font-bold uppercase text-white">{{ $area['t'] }}</h3>
-                                <p class="mt-2 text-sm leading-relaxed text-brand-smoke">{{ $area['d'] }}</p>
-                            </article>
-                        @endforeach
-                    </div>
-                </div>
-            </section>
-
-            {{-- PROYECTOS DESTACADOS --}}
-            <section id="proyectos" class="py-20">
-                <div class="mx-auto w-full max-w-7xl px-6 lg:px-8">
-                    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-brand-stone/80 pb-6">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue">Proyectos</p>
-                            <h2 class="mt-2 font-display text-4xl font-bold uppercase tracking-tight text-brand-navy md:text-5xl">Obras en curso y entregadas</h2>
-                        </div>
-                        <a href="{{ route('tsyf.proyectos') }}" class="inline-flex items-center rounded-md border border-brand-blue/40 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">Ver todos</a>
-                    </div>
-
-                    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-                        @forelse ($projects as $project)
-                            <article class="group overflow-hidden rounded-2xl border border-brand-stone bg-white shadow-panel transition-all duration-300 hover:-translate-y-1 hover:shadow-float">
-                                <a href="{{ route('tsyf.proyecto', $project) }}" class="block overflow-hidden border-b border-brand-stone" aria-label="Ficha de {{ $project->name }}">
-                                    <img src="{{ $project->cover_url }}" alt="{{ $project->name }}" class="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
-                                </a>
-                                <div class="space-y-4 p-6">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="rounded-md bg-brand-blue/10 px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-brand-blue">{{ $project->type }}</span>
-                                        <span class="rounded-md border border-brand-stone px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-brand-ink-soft">{{ $project->municipality }} ({{ $project->province }})</span>
-                                        <span class="rounded-md bg-brand-green/10 px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-brand-green">{{ $project->status }}</span>
-                                    </div>
-                                    <h3 class="font-display text-xl font-bold uppercase tracking-tight text-brand-navy">
-                                        <a href="{{ route('tsyf.proyecto', $project) }}" class="transition-colors duration-300 hover:text-brand-blue">{{ $project->name }}</a>
-                                    </h3>
-                                    <p class="text-sm leading-relaxed text-brand-ink-soft">{{ \Illuminate\Support\Str::limit($project->description ?? $project->scope_of_works, 120) }}</p>
-                                    <a href="{{ route('tsyf.proyecto', $project) }}" class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">Ver ficha <span aria-hidden="true">&#8594;</span></a>
-                                </div>
-                            </article>
-                        @empty
-                            <div class="col-span-full rounded-2xl border border-brand-stone bg-white p-8 text-brand-ink-soft shadow-panel">No hay proyectos publicados todavía.</div>
-                        @endforelse
-                    </div>
-                </div>
-            </section>
-
-            {{-- NOTAS DE PRENSA --}}
-            <section class="relative overflow-hidden py-20">
-                <div class="absolute inset-0 bg-brand-porcelain"></div>
-                <div class="relative mx-auto w-full max-w-7xl px-6 lg:px-8">
-                    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-brand-stone/80 pb-6">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue">Notas de prensa</p>
-                            <h2 class="mt-2 font-display text-4xl font-bold uppercase tracking-tight text-brand-navy md:text-5xl">Nuestras obras en los medios</h2>
-                        </div>
-                        <a href="{{ route('tsyf.notas-prensa') }}" class="inline-flex items-center rounded-md border border-brand-blue/40 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-blue transition-all duration-300 hover:bg-brand-blue hover:text-white">Todas las notas</a>
-                    </div>
-
-                    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-                        @forelse ($pressNotes as $note)
-                            <article class="flex flex-col rounded-2xl border border-brand-stone bg-white p-6 shadow-panel transition-all duration-300 hover:-translate-y-1 hover:shadow-float">
-                                <p class="text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">{{ $note->media_name }}</p>
-                                <h3 class="mt-3 font-display text-lg font-bold uppercase tracking-tight text-brand-navy">{{ $note->title }}</h3>
-                                <p class="mt-2 flex-1 text-sm leading-relaxed text-brand-ink-soft">{{ \Illuminate\Support\Str::limit($note->summary ?? '', 150) }}</p>
-                                <div class="mt-5 flex flex-wrap items-center gap-3 text-xs">
-                                    <span class="font-semibold uppercase tracking-wider text-brand-smoke">{{ $note->published_at->format('d/m/Y') }}</span>
-                                    @if ($note->project)
-                                        <a href="{{ route('tsyf.proyecto', $note->project) }}" class="font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">Ficha del proyecto &#8594;</a>
-                                    @endif
-                                </div>
-                            </article>
-                        @empty
-                            <div class="col-span-full rounded-2xl border border-brand-stone bg-white p-8 text-brand-ink-soft shadow-panel">No hay notas de prensa publicadas todavía.</div>
-                        @endforelse
-                    </div>
-                </div>
-            </section>
-
-            {{-- CALIDAD Y MEDIO AMBIENTE --}}
-            <section class="py-20">
-                <div class="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
-                    <div class="space-y-6">
-                        <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue">Calidad y medio ambiente</p>
-                        <h2 class="font-display text-4xl font-bold uppercase tracking-tight text-brand-navy md:text-5xl">Rigor certificado en cada obra</h2>
-                        <p class="text-sm leading-relaxed text-brand-ink-soft">
-                            Procesos auditados y gestión ambiental integrada para cumplir los estándares exigidos por los
-                            pliegos de contratación pública y las auditorías de las Administraciones.
-                        </p>
-                        <a href="{{ route('tsyf.calidad') }}" class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-brand-blue transition-colors duration-300 hover:text-brand-accent">Ver sistema de calidad <span aria-hidden="true">&#8594;</span></a>
-                    </div>
-                    <div class="grid gap-5 sm:grid-cols-3">
-                        @foreach ([
-                            ['n' => 'ISO 9001', 't' => 'Calidad', 'd' => 'Sistema de gestión de la calidad en construcción.'],
-                            ['n' => 'ISO 14001', 't' => 'Medio ambiente', 'd' => 'Gestión ambiental y residuos en obra.'],
-                            ['n' => 'ISO 45001', 't' => 'Seguridad', 'd' => 'Seguridad y salud en el trabajo.']
-                        ] as $cert)
-                            <article class="rounded-2xl border border-brand-stone bg-white p-6 text-center shadow-panel">
-                                <p class="font-display text-2xl font-bold uppercase text-brand-accent">{{ $cert['n'] }}</p>
-                                <h3 class="mt-2 font-display text-lg font-bold uppercase text-brand-navy">{{ $cert['t'] }}</h3>
-                                <p class="mt-2 text-xs leading-relaxed text-brand-ink-soft">{{ $cert['d'] }}</p>
-                            </article>
-                        @endforeach
-                    </div>
-                </div>
-            </section>
-
-            </main>
-
-        @include('partials.public.footer', [
-            'contactEmail' => $contactEmail,
-            'contactPhone' => $contactPhone,
-            'contactPhoneHref' => $contactPhoneHref,
-            'isHome' => true,
-        ])
-    </body>
+                <a class="tmj-text-link" href="{{ route('tsyf.areas') }}">Todas las áreas <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="tmj-service-grid">
+                @foreach($services as [$number, $title, $description, $route])
+                <a class="tmj-service" href="{{ route($route) }}">
+                    <span class="tmj-service-number">{{ $number }} /</span>
+                    <div><h3>{{ $title }}</h3><p>{{ $description }}</p></div>
+                    <span aria-hidden="true" class="tmj-service-arrow">↗</span>
+                </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    <section class="tmj-shell tmj-section tmj-method">
+        <div>
+            <p class="tmj-eyebrow"><span></span> NUESTRA FORMA DE TRABAJAR</p>
+            <h2>Del proyecto<br> a la realidad.</h2>
+            <p>Gestionamos el proceso constructivo poniendo el foco en el detalle, la coordinación, la seguridad y la calidad de la ejecución.</p>
+            <a class="tmj-text-link" href="{{ route('tsyf.empresa') }}">Conoce Transmontaje <span aria-hidden="true">↗</span></a>
+        </div>
+        <ol class="tmj-method-list">
+            <li><span>01</span><div><h3>Planificación</h3><p>Estudio de documentación, mediciones, recursos y calendario.</p></div></li>
+            <li><span>02</span><div><h3>Coordinación</h3><p>Organización de equipos, proveedores y dirección facultativa.</p></div></li>
+            <li><span>03</span><div><h3>Ejecución y control</h3><p>Seguimiento de partidas, seguridad, calidad y avances de obra.</p></div></li>
+            <li><span>04</span><div><h3>Entrega</h3><p>Revisión de los trabajos y documentación de cierre.</p></div></li>
+        </ol>
+    </section>
+    <section class="tmj-media-section">
+        <div class="tmj-shell tmj-section">
+            <div class="tmj-section-head">
+                <div><p class="tmj-eyebrow"><span></span> ACTUALIDAD</p><h2>Transmontaje en los medios.</h2><p>Noticias y referencias públicas vinculadas con nuestras obras.</p></div>
+                <a class="tmj-text-link" href="{{ route('tsyf.notas-prensa') }}">Ver todas las publicaciones ↗</a>
+            </div>
+            <div class="tmj-media-grid">
+                @forelse($pressNotes as $note)
+                <article class="tmj-media-card">
+                    <p>{{ $note->media_name }} @if($note->published_at) · {{ $note->published_at->format('d/m/Y') }} @endif</p>
+                    <h3>{{ $note->title }}</h3>
+                    @if($note->summary)<p class="tmj-media-summary">{{ \Illuminate\Support\Str::limit($note->summary, 145) }}</p>@endif
+                    @if($note->hasExternalUrl())
+                        <a class="tmj-text-link" href="{{ $note->external_url }}" target="_blank" rel="noopener noreferrer">Publicación original ↗</a>
+                    @elseif($note->hasDocument())
+                        <a class="tmj-text-link" href="{{ $note->documentUrl() }}" target="_blank" rel="noopener noreferrer">Ver documento ↗</a>
+                    @elseif($note->project)
+                        <a class="tmj-text-link" href="{{ route('tsyf.proyecto', $note->project) }}">Ver proyecto ↗</a>
+                    @endif
+                </article>
+                @empty
+                <p class="tmj-empty">Próximamente, nuevas publicaciones.</p>
+                @endforelse
+            </div>
+        </div>
+    </section>
+    <section class="tmj-shell tmj-section">
+        <div class="tmj-cta">
+            <div><p class="tmj-eyebrow"><span></span> TRABAJA CON NOSOTROS</p><h2>Construyamos juntos.</h2><p>Profesionales, autónomos y empresas colaboradoras: conoce las oportunidades para formar parte de nuestros proyectos.</p></div>
+            <a class="tmj-button tmj-button-primary" href="{{ route('tsyf.trabajo') }}">Trabaja con nosotros ↗</a>
+        </div>
+    </section>
+</main>
+@include('partials.public.footer', ['contactEmail' => $contactEmail, 'contactPhone' => $contactPhone, 'contactPhoneHref' => $contactPhoneHref, 'isHome' => true])
+</body>
 </html>

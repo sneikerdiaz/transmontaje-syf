@@ -14,7 +14,7 @@
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @include('partials.public.header', ['isHome' => false])
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20">
             <section class="relative overflow-hidden bg-brand-navy py-20">
                 <div class="absolute inset-0 bg-brand-blue/20"></div>
                 <div class="absolute inset-0 bg-obra-radial opacity-60"></div>

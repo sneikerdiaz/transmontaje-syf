@@ -14,15 +14,15 @@
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @include('partials.public.header', ['isHome' => false])
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20">
             <section class="relative overflow-hidden bg-brand-navy py-20">
                 <div class="absolute inset-0 bg-brand-green/25"></div>
                 <div class="absolute inset-0 bg-obra-diagonal opacity-40"></div>
                 <div class="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-8">
                     <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent">Calidad y medio ambiente</p>
-                    <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Gestión auditada y sostenibilidad</h1>
+                    <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Calidad, seguridad y sostenibilidad</h1>
                     <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-concrete-light md:text-base">
-                        Sistemas de gestión certificados, control de calidad en obra y gestión ambiental integrada
+                        Control de calidad en obra y atención a la gestión ambiental
                         para cumplir los estándares exigidos por los pliegos públicos.
                     </p>
                 </div>
@@ -31,9 +31,9 @@
             <section class="mx-auto w-full max-w-7xl px-6 py-16 lg:px-8">
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
                     @foreach ([
-                        ['n' => 'ISO 9001', 't' => 'Sistema de calidad', 'd' => 'Control documental, inspecciones, ensayos y no conformidades gestionadas con trazabilidad en cada obra.'],
-                        ['n' => 'ISO 14001', 't' => 'Gestión ambiental', 'd' => 'Reducción de residuos, gestión de vertidos, protección de fauna y flora y planes de seguimiento ambiental.'],
-                        ['n' => 'ISO 45001', 't' => 'Seguridad y salud', 'd' => 'Coordinación de seguridad, evaluación de riesgos y formación continua del personal de obra.'],
+                        ['n' => '01', 't' => 'Sistema de calidad', 'd' => 'Control documental, inspecciones, ensayos y no conformidades gestionadas con trazabilidad en cada obra.'],
+                        ['n' => '02', 't' => 'Gestión ambiental', 'd' => 'Reducción de residuos, gestión de vertidos, protección de fauna y flora y planes de seguimiento ambiental.'],
+                        ['n' => '03', 't' => 'Seguridad y salud', 'd' => 'Coordinación de seguridad, evaluación de riesgos y formación continua del personal de obra.'],
                     ] as $cert)
                         <article class="rounded-2xl border border-brand-stone bg-white p-8 text-center shadow-panel transition-all duration-300 hover:-translate-y-1 hover:shadow-float">
                             <p class="font-display text-4xl font-bold uppercase text-brand-accent">{{ $cert['n'] }}</p>
@@ -57,9 +57,9 @@
                         <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-brand-navy">Compromiso ambiental</h2>
                         <ul class="mt-5 space-y-3 text-sm leading-relaxed text-brand-ink-soft">
                             <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-green"></span>Economía circular: gestión de residuos RCD y reutilización de tierras.</li>
-                            <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-green"></span>Edificios de consumo casi nulo (nZEB) y materiales con DAP.</li>
+                            <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-green"></span>Selección de soluciones y materiales conforme a las especificaciones del proyecto.</li>
                             <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-green"></span>Medidas de protección de espacios naturales en obra civil.</li>
-                            <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-green"></span>Huella de carbono calculada en los proyectos de mayor presupuesto.</li>
+                            <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-green"></span>Consideración de los impactos ambientales conforme a las exigencias del proyecto.</li>
                         </ul>
                     </article>
                 </div>
