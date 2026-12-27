@@ -14,7 +14,7 @@
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @include('partials.public.header', ['isHome' => false])
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20 tmj-detail">
             {{-- CABECERA --}}
             <section class="relative overflow-hidden bg-brand-navy py-16">
                 <div class="absolute inset-0 bg-brand-blue/20"></div>
@@ -37,8 +37,12 @@
             <section class="mx-auto grid w-full max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[1fr_0.55fr] lg:px-8">
                 <div class="space-y-10">
                     {{-- IMAGEN PRINCIPAL --}}
-                    <figure class="overflow-hidden rounded-2xl border border-brand-stone bg-white shadow-panel">
-                        <img src="{{ $project->cover_url }}" alt="Imagen principal de {{ $project->name }}" class="aspect-[16/9] w-full object-cover">
+                    <figure class="tmj-detail-cover overflow-hidden bg-white">
+                        @if($project->cover_url !== '' && !str_contains($project->cover_url, 'dummyimage.com'))
+                        <img src="{{ $project->cover_url }}" alt="Imagen principal de {{ $project->name }}" class="aspect-[16/9] w-full object-cover" fetchpriority="high">
+                        @else
+                            <div class="tmj-project-placeholder aspect-[16/9]">TMJ<br><small>IMAGEN NO PUBLICADA</small></div>
+                        @endif
                     </figure>
 
                     {{-- ALCANCE DE TRABAJOS --}}
@@ -80,7 +84,7 @@
                                     @foreach ($gallery['images'] as $image)
                                         <button
                                             type="button"
-                                            class="group overflow-hidden rounded-xl border border-brand-stone focus:outline-none focus:ring-2 {{ $ringClass }}"
+                                            class="tmj-gallery-thumb group overflow-hidden border border-brand-stone focus:outline-none focus:ring-2 {{ $ringClass }}"
                                             data-ptm-gallery-open
                                             data-image-src="{{ $image }}"
                                             data-image-alt="{{ $altLabel }} de {{ $project->name }}"
@@ -182,7 +186,7 @@
         </main>
 
         {{-- Modal de galería --}}
-        <div class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-navy/90 p-6 backdrop-blur-sm" data-ptm-gallery-modal hidden>
+        <div class="fixed inset-0 z-[100] hidden items-center justify-center bg-brand-navy/90 p-6 backdrop-blur-sm" data-ptm-gallery-modal role="dialog" aria-modal="true" aria-label="Imagen ampliada del proyecto" hidden>
             <button type="button" class="absolute right-6 top-6 rounded-full border border-white/30 bg-white/10 p-3 text-white transition-colors duration-300 hover:bg-white/20" data-ptm-gallery-close aria-label="Cerrar imagen">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="h-5 w-5">
                     <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>

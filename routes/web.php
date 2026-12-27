@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountManagementController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\ContentManagementController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TransmontajeController;
@@ -97,11 +98,17 @@ Route::get('calidad-y-medio-ambiente', [TransmontajeController::class, 'calidad'
 Route::get('obra-privada', [TransmontajeController::class, 'obraPrivada'])->name('tsyf.obra-privada');
 Route::permanentRedirect('grupo-syf', '/');
 Route::get('trabaja-con-nosotros', [TransmontajeController::class, 'trabajaConNosotros'])->name('tsyf.trabajo');
+Route::post('trabaja-con-nosotros/bolsa', [JobApplicationController::class, 'store'])
+    ->middleware('throttle:3,15')->name('tsyf.trabajo.store');
 Route::get('contacto', [TransmontajeController::class, 'contacto'])->name('tsyf.contacto');
 Route::post('contacto', [TransmontajeController::class, 'contactoStore'])->middleware('throttle:5,1')
     ->name('tsyf.contacto.store');
 
 Route::middleware(['auth', 'verified', 'role:Administrador|admin'])->group(function () {
+    Route::middleware('permission:gestionar bolsa de trabajo')->group(function () {
+        Route::get('admin/bolsa-de-trabajo', [JobApplicationController::class, 'index'])->name('admin.job-board.index');
+        Route::delete('admin/bolsa-de-trabajo/{application}', [JobApplicationController::class, 'destroy'])->name('admin.job-board.destroy');
+    });
     Route::get('content-management', [ContentManagementController::class, 'edit'])
         ->name('content-management.edit');
 

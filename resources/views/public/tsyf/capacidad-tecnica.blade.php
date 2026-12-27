@@ -14,16 +14,15 @@
     <body class="min-h-screen bg-brand-paper font-ui text-brand-ink antialiased" id="top" data-ptm-public>
         @include('partials.public.header', ['isHome' => false])
 
-        <main class="pb-20">
+        <main id="contenido" tabindex="-1" class="pb-20">
             <section class="relative overflow-hidden bg-brand-navy py-20">
                 <div class="absolute inset-0 bg-brand-blue/20"></div>
                 <div class="absolute inset-0 bg-obra-grid opacity-30"></div>
                 <div class="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-8">
                     <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent">Capacidad técnica</p>
-                    <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Medios propios y clasificación</h1>
+                    <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Organización y capacidad técnica</h1>
                     <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-concrete-light md:text-base">
-                        Estructura organizativa, clasificación empresarial, maquinaria y personal propio para ejecutar
-                        obra pública sin depender de la subcontratación generalizada.
+                        Organizamos los medios humanos y materiales de cada obra de acuerdo con su alcance, planificación y requisitos contractuales.
                     </p>
                 </div>
             </section>
@@ -31,12 +30,12 @@
             <section class="mx-auto w-full max-w-7xl px-6 py-16 lg:px-8">
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ([
-                        ['t' => 'Clasificación empresarial', 'd' => 'Grupos C (edificaciones) y G (obra civil), subgrupos y categorías exigibles en los principales pliegos de contratación.' ],
-                        ['t' => 'Dirección técnica', 'd' => 'Jefes de obra, encargados e ingenieros con experiencia acreditada en edificación pública y obra civil.' ],
-                        ['t' => 'Maquinaria propia', 'd' => 'Retroexcavadoras, grúas torre, camiones, dumper y pequeños medios auxiliares en propiedad y mantenidos.' ],
-                        ['t' => 'Oficinas técnicas', 'd' => 'Departamento de estudios, planificación, mediciones y seguridad en obra con soporte BIM.' ],
-                        ['t' => 'Laboratorio y control', 'd' => 'Acuerdos con laboratorios acreditados para ensayos de hormigones, suelos y materiales.' ],
-                        ['t' => 'Subcontratación controlada', 'd' => 'Red de subcontratistas especializados dados de alta en el RETA y con certificados de calidad.' ],
+                        ['t' => 'Clasificación empresarial', 'd' => 'Comprobación de las exigencias de solvencia y clasificación de cada pliego, conforme a la acreditación vigente.' ],
+                        ['t' => 'Dirección técnica', 'd' => 'Coordinación de jefes de obra, encargados y equipos técnicos según las necesidades del proyecto.' ],
+                        ['t' => 'Medios materiales', 'd' => 'Planificación de maquinaria, equipos y medios auxiliares para cada actuación.' ],
+                        ['t' => 'Oficinas técnicas', 'd' => 'Estudio, planificación, mediciones y coordinación de seguridad en obra.' ],
+                        ['t' => 'Laboratorio y control', 'd' => 'Previsión de ensayos e inspecciones conforme al proyecto y su plan de control.' ],
+                        ['t' => 'Subcontratación controlada', 'd' => 'Coordinación de empresas y profesionales especializados cuando el contrato lo permite.' ],
                     ] as $item)
                         <article class="rounded-2xl border border-brand-stone bg-white p-6 shadow-panel transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-float">
                             <h2 class="font-display text-xl font-bold uppercase tracking-tight text-brand-navy">{{ $item['t'] }}</h2>
@@ -51,10 +50,10 @@
                     </div>
                     <div class="grid grid-cols-1 gap-px bg-brand-stone/50 sm:grid-cols-2 lg:grid-cols-4">
                         @foreach ([
-                            ['v' => '8', 'l' => 'Ingenieros y jefes de obra'],
-                            ['v' => '25', 'l' => 'Oficiales y encargados'],
-                            ['v' => '90', 'l' => 'Operarios de plantilla'],
-                            ['v' => '30', 'l' => 'Equipos de maquinaria'],
+                            ['v' => '01', 'l' => 'Dirección y coordinación'],
+                            ['v' => '02', 'l' => 'Encargados y oficiales'],
+                            ['v' => '03', 'l' => 'Equipos de ejecución'],
+                            ['v' => '04', 'l' => 'Medios auxiliares'],
                         ] as $stat)
                             <div class="bg-white px-8 py-6 text-center">
                                 <p class="font-display text-4xl font-bold uppercase text-brand-blue">{{ $stat['v'] }}</p>

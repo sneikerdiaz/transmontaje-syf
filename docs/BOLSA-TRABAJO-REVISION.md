@@ -1,0 +1,14 @@
+# Bolsa de trabajo | entrega para revisión técnica
+
+**No está publicada ni habilitada.** El código mantiene la bolsa desactivada por defecto. No usa correo, no sube CV, DNI, fecha de nacimiento u otros ficheros, no exporta registros, ni incorpora analítica externa.
+
+## Revisión antes de activar
+
+1. Confirmar con responsable de protección de datos el texto de primera capa de la vista, política de privacidad vigente (finalidades, consentimiento, destinatarios/encargados, derechos, conservación y reclamación), contacto real de derechos y plazo proporcional entre 30 y 365 días. Ajustar la versión del aviso si cambia. No reutilizar registros para otras finalidades.
+2. En un entorno de pruebas protegido, revisar el diff, instalar dependencias bloqueadas, migrar la base de pruebas aislada, compilar y ejecutar `php artisan test --filter=JobBoardTest` y la suite existente. No reutilizar base de clientes ni configuración de producción.
+3. Preparar copias y restauración probada y verificar que `php artisan schedule:run` se ejecuta al menos cada minuto (Laravel cron/scheduler), de modo que la orden `job-board:purge-expired` elimine solicitudes caducadas cada hora. Confirmar los plazos y supresión controlada en copias/backups; no versionar ni registrar PII de formularios. Revisión de configuración de logs, errores, seguridad, sesión y HTTPS.
+4. Crear el permiso explícito Spatie **gestionar bolsa de trabajo** en guard `web` y concederlo exclusivamente al personal designado (y con rol Administrador/admin, requisito adicional). Comprobar usuario invitado, administrador sin permiso y administrador autorizado. No agregar este permiso a todos los actuales usuarios.
+5. Conservar configuración desactivada hasta verificar 1–4. En entorno de pruebas con datos sintéticos, fijar `JOB_BOARD_ENABLED=true`, `JOB_BOARD_PRIVACY_CONTACT=<buzón real validado>`, `JOB_BOARD_RETENTION_DAYS=180` (o plazo revisado), limpiar caché de configuración y verificar pasos reales alta, validación, consentimiento, captcha si se necesita tras valorar spam, no mensajería, revisión admin, eliminación y caducidad; luego eliminar datos sintéticos.
+6. La migración a producción y activación quedan a cargo del técnico una vez revisadas y autorizadas. Mantener `JOB_BOARD_ENABLED=false` ante cualquier incidencia. Desactivar altas no desactiva revisión o supresión autorizada de registros existentes. No revertir la migración si eso implica eliminar registros reales sin aprobación.
+
+Entrada pública: `/trabaja-con-nosotros#bolsa-trabajo`; acceso privado: `/admin/bolsa-de-trabajo`, visible por permiso desde dashboard. Registro sujeto a CSRF y límite de 3 intentos/15 minutos, sin garantía de contratación. La opción de contacto no transmite automáticamente mensajes. El formulario no está integrado con SYF ni envía datos fuera de la base de datos de la web. Revisar periódicamente las solicitudes y tramitar retirada de consentimiento por el contacto publicado.
