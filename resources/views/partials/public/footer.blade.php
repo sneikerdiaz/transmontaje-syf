@@ -32,7 +32,7 @@
             <a href="{{ route('tsyf.calidad') }}">Calidad y medio ambiente</a>
             <a href="{{ route('tsyf.notas-prensa') }}">Medios</a>
             <a href="{{ route('tsyf.trabajo') }}">Trabaja con nosotros</a>
-            <a href="{{ route('tsyf.contacto') }}">Contacto</a>
+            <a href="{{ route('tsyf.contacto') }}">Contacta con nosotros</a>
             @auth
                 <a href="{{ route('dashboard') }}">Panel privado</a>
             @else
@@ -50,3 +50,5 @@
         <a href="{{ $topHref }}">Volver arriba ↑</a>
     </div>
 </footer>
+
+@include('partials.public.contact-assistant')

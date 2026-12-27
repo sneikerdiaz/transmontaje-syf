@@ -25,7 +25,7 @@
                 <div class="absolute inset-0 bg-obra-grid opacity-30"></div>
                 <div class="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-8">
                     <p class="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent">Contacto</p>
-                    <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Contacte con nuestra constructora</h1>
+                    <h1 class="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">Contacta con nosotros</h1>
                     <p class="mt-4 max-w-3xl text-sm leading-relaxed text-brand-concrete-light md:text-base">
                         Atendemos a Administraciones, organismos y direcciones facultativas para licitaciones,
                         consultas técnicas y visitas a obra.
@@ -33,7 +33,17 @@
                 </div>
             </section>
 
-            <section class="mx-auto grid w-full max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[1fr_0.9fr] lg:px-8">
+            <section class="mx-auto w-full max-w-7xl px-6 pt-10 lg:px-8" aria-label="Canales de atención">
+                <div class="rounded-2xl border border-brand-stone bg-white p-6 shadow-panel">
+                    <h2 class="font-display text-2xl font-bold uppercase text-brand-navy">¿En qué podemos ayudarte?</h2>
+                    <p class="mt-2 text-sm text-brand-ink-soft">Elige el canal que prefieras. Atención comercial, obra pública, presupuestos y colaboraciones.</p>
+                    <div class="mt-5">
+                        @include('partials.public.contact-channels', ['contactChannelsLarge' => true])
+                    </div>
+                </div>
+            </section>
+
+            <section class="tmj-contact-layout mx-auto grid w-full max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[1fr_0.9fr] lg:px-8">
                 <div class="space-y-8">
                     <div class="space-y-6">
                         <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-brand-navy">Datos institucionales</h2>
@@ -137,7 +147,7 @@
             </section>
 
             {{-- FORMULARIO DE CONTACTO --}}
-            <section class="mx-auto w-full max-w-7xl px-6 pb-16 lg:px-8">
+            <section id="consulta" class="mx-auto w-full max-w-7xl px-6 pb-16 lg:px-8">
                 <div class="rounded-2xl border border-brand-stone bg-white p-8 shadow-panel">
                     @if (session('status'))
                         <div class="mb-6 rounded-xl border border-brand-green/40 bg-brand-green/10 px-4 py-3 text-sm font-semibold text-brand-green">{{ session('status') }}</div>

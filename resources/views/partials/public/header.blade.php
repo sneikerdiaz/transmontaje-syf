@@ -60,7 +60,7 @@
             </details>
         </nav>
         <div class="tmj-header-actions">
-            <a class="tmj-header-contact" href="{{ route('tsyf.contacto') }}">Contacto <span aria-hidden="true">↗</span></a>
+            <a class="tmj-header-contact" href="{{ route('tsyf.contacto') }}">Contacta con nosotros <span aria-hidden="true">↗</span></a>
             <button type="button" class="tmj-mobile-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="tsyf-mobile-menu" data-ptm-nav-toggle>
                 <span data-ptm-nav-icon-open aria-hidden="true">☰</span>
                 <span data-ptm-nav-icon-close class="hidden" aria-hidden="true">×</span>
@@ -74,7 +74,7 @@
             @foreach (array_merge($mainNav, $moreNav) as [$name, $label])
                 <a href="{{ route($name) }}">{{ $label }}</a>
             @endforeach
-            <a href="{{ route('tsyf.contacto') }}">Contacto</a>
+            <a href="{{ route('tsyf.contacto') }}">Contacta con nosotros</a>
             @auth
                 <a href="{{ route('dashboard') }}">Panel privado</a>
             @else

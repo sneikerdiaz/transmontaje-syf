@@ -1,0 +1,24 @@
+.tmj-contact-channels{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:Inter,Arial,sans-serif}
+.tmj-contact-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border-radius:8px;font-size:.86rem;font-weight:700;line-height:1.2;text-decoration:none}
+.tmj-contact-link svg,.tmj-assistant-trigger svg{width:20px;height:20px;flex-shrink:0}
+.tmj-contact-email{background:#102a43;color:#fff}.tmj-contact-whatsapp{background:#087749;color:#fff}.tmj-contact-phone{background:#f2f5f7;color:#102a43;border:1px solid #d5dfe6}
+.tmj-contact-link:hover,.tmj-assistant-trigger:hover{filter:brightness(.93)}.tmj-contact-link:focus-visible,.tmj-assistant button:focus-visible,.tmj-assistant input:focus-visible,.tmj-assistant a:focus-visible{outline:3px solid #d49b20;outline-offset:3px}
+.tmj-assistant{position:fixed;z-index:45;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));font-family:Inter,Arial,sans-serif;color:#102a43;font-size:14px;line-height:1.45}
+.tmj-assistant-trigger{margin-left:auto;display:flex;align-items:center;gap:10px;border:0;border-radius:28px;background:#102a43;color:#fff;padding:13px 18px;font:700 14px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 26px #102a4340}
+.tmj-assistant-panel{position:absolute;bottom:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px);overflow:auto;background:white;border:1px solid #d9e3ea;border-radius:18px;box-shadow:0 16px 48px #102a4333}
+.tmj-assistant-panel[hidden],.tmj-assistant-result[hidden]{display:none!important}
+.tmj-assistant-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#102a43;color:white;position:sticky;top:0;z-index:1}
+.tmj-assistant-brand{display:flex;gap:10px;align-items:center}.tmj-assistant-brand img{object-fit:contain;background:#fff;border-radius:8px;padding:3px}.tmj-assistant-brand strong{display:block;font-size:15px}.tmj-assistant-brand small{display:block;font-size:11px;color:#cbd5e1}
+.tmj-assistant-close{font-size:25px;border:0;background:transparent;color:#fff;cursor:pointer;width:40px;height:40px}
+.tmj-assistant-body{padding:16px;display:grid;gap:13px}
+.tmj-assistant-bubble{padding:12px 14px;border:1px solid #dce5eb;border-radius:12px 12px 12px 3px;background:#f2f6f8;font-size:14px}
+.tmj-assistant-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tmj-assistant-options button{background:#fff;border:1px solid #c6d6e0;min-height:44px;border-radius:9px;padding:7px;cursor:pointer;font:600 12px/1.3 Inter,Arial,sans-serif;color:#102a43}.tmj-assistant-options button:hover{background:#eff6fa;border-color:#102a43}
+.tmj-assistant-result a,.tmj-assistant-more{color:#154c72;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.tmj-assistant-form label{display:block;font-size:12px;font-weight:600;margin-bottom:5px}.tmj-assistant-form div{display:flex;gap:6px}.tmj-assistant-form input{min-width:0;flex:1;padding:10px;border:1px solid #c6d6e0;border-radius:7px;font:inherit}.tmj-assistant-form button{background:#102a43;color:#fff;min-width:44px;border:0;border-radius:8px;font-size:22px;cursor:pointer}
+.tmj-assistant-note{font-size:11px;line-height:1.35;color:#526373;margin:0}.tmj-assistant .tmj-contact-link{padding:9px 10px;font-size:12px}
+@media(prefers-reduced-motion:no-preference){.tmj-assistant-panel:not([hidden]){animation:tmj-contact-in .18s ease-out}@keyframes tmj-contact-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+@media(max-width:370px){.tmj-assistant-body{padding:12px;gap:10px}.tmj-assistant-options button{font-size:11px}}
+.tmj-contact-layout>*,.tmj-contact-layout li>div{min-width:0}
+.tmj-contact-layout a,.tmj-footer a[href^="mailto:"],#consulta a[href^="mailto:"]{overflow-wrap:anywhere}
+.tmj-contact-layout a{white-space:normal;text-align:center}
+@media(max-width:1023px){.tmj-contact-layout{grid-template-columns:minmax(0,1fr)}}
