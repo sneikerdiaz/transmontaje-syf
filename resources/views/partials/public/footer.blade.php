@@ -94,7 +94,7 @@
     <div class="border-t border-white/15">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-6 py-5 text-xs text-brand-smoke sm:flex-row sm:items-center sm:justify-between lg:px-8">
             <p>
-                Copyright &copy; {{ now()->year }} TRANSMONTAJE SYF, S.L. Todos los derechos reservados.
+                Copyright &copy; {{ now()->year }} TRANSMONTAJE SYF, S.L. Todos los derechos reservados. <span class="text-brand-gold">· DEMO FLUJO CLIENTE</span>
                 <span class="mx-2 text-brand-smoke/60">&middot;</span>
                 <a href="{{ route('legal.notice') }}" class="transition-colors duration-300 hover:text-white">Aviso legal</a>
                 <span class="mx-1 text-brand-smoke/60">&middot;</span>
